@@ -175,9 +175,8 @@ contract Pow_Unit_Test is UD60x18_Unit_Test {
     }
 
     function test_RevertWhen_Pow_AboveUnitBase_Exp2Limit() external {
-        UD60x18 y = UD60x18.wrap(192e18);
-        vm.expectRevert(abi.encodeWithSelector(PRBMath_UD60x18_Exp2_InputTooBig.selector, y));
-        pow(UD60x18.wrap(2e18), y);
+        vm.expectRevert(abi.encodeWithSelector(PRBMath_UD60x18_Exp2_InputTooBig.selector, UD60x18.wrap(192e18)));
+        pow(UD60x18.wrap(4e18), UD60x18.wrap(96e18));
     }
 
     function test_Pow_BaseUnitNeighbors() external pure {
