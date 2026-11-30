@@ -29,3 +29,13 @@ Additional exponent boundary cases
 │  └── it should clamp logarithm plateaus at the base when needed
 └── exponents immediately below and above one
    └── it should bracket the exact exponent-one result in the correct direction
+
+Reciprocal exponent cases
+├── a sub-unit base with a reciprocal exponent one raw unit below 192, at 192, or above
+│  └── it should return zero, even when the exponent product would overflow
+├── results around the smallest nonzero unit
+│  └── it should keep the smallest representable value and round down smaller results
+├── a reciprocal logarithm that rounds to zero
+│  └── it should preserve the existing approximation
+└── an above-unit base with a computed exp2 input of 192
+   └── it should revert with the exp2 input error

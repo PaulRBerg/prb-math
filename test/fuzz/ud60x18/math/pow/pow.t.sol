@@ -77,4 +77,11 @@ contract Pow_Fuzz_Test is Base_Test {
             assertLe(actual, raw);
         }
     }
+
+    function testFuzz_Pow_ReciprocalExponentUnderflows(uint256 raw, uint256 exponent) external pure {
+        raw = bound(raw, 1, 0.5e18);
+        exponent = bound(exponent, 192e18, type(uint256).max);
+        // Across this domain x^y is at most (1/2)^192.
+        assertEq(pow(UD60x18.wrap(raw), UD60x18.wrap(exponent)), ZERO);
+    }
 }

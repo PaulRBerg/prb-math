@@ -484,9 +484,10 @@ function mul(UD60x18 x, UD60x18 y) pure returns (UD60x18 result) {
 /// - Returns `UNIT` for 0^0.
 /// - It may not perform well with very small values of x. Consider using SD59x18 as an alternative.
 /// - Special cases are exact. Other results are approximate and clamped to preserve ordering with x at y = 1.
+/// - For 0 < x < UNIT, returns `ZERO` when the computed reciprocal exponent exceeds the input limit of {exp2}.
 ///
 /// Requirements:
-/// - Refer to the requirements in {exp2}, {log2}, and {mul}.
+/// - For x > UNIT, refer to the requirements in {exp2}, {log2}, and {mul}.
 ///
 /// @param x The base as a UD60x18 number.
 /// @param y The exponent as a UD60x18 number.
@@ -521,8 +522,20 @@ function pow(UD60x18 x, UD60x18 y) pure returns (UD60x18 result) {
     // Conversely, if x < UNIT, use the equivalent formula.
     else {
         UD60x18 i = wrap(uUNIT_SQUARED / xUint);
-        UD60x18 w = exp2(mul(log2(i), y));
-        result = wrap(uUNIT_SQUARED / w.unwrap());
+        uint256 log2Inverse = log2(i).unwrap();
+
+        unchecked {
+            // Largest raw product whose quotient by UNIT is a valid exp2 input. The zero-exponent case returned above.
+            uint256 maxProduct = (uEXP2_MAX_INPUT + 1) * uUNIT - 1;
+            if (log2Inverse > maxProduct / yUint) {
+                // The reciprocal and log2 round down, so the exact power is at most 2^-192.
+                return ZERO;
+            }
+
+            // The guard bounds this multiplication by maxProduct.
+            UD60x18 w = exp2(wrap(log2Inverse * yUint / uUNIT));
+            result = wrap(uUNIT_SQUARED / w.unwrap());
+        }
     }
 
     // Keep the approximation on the correct side of x around y = 1.
