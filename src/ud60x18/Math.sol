@@ -484,9 +484,10 @@ function mul(UD60x18 x, UD60x18 y) pure returns (UD60x18 result) {
 /// - Returns `UNIT` for 0^0.
 /// - It may not perform well with very small values of x. Consider using SD59x18 as an alternative.
 /// - Special cases are exact. Other results are approximate and clamped to preserve ordering with x at y = 1.
+/// - For x < UNIT, returns `ZERO` when the reciprocal exponent would exceed the input limit of {exp2}.
 ///
 /// Requirements:
-/// - Refer to the requirements in {exp2}, {log2}, and {mul}.
+/// - For x > UNIT, refer to the requirements in {exp2}, {log2}, and {mul}.
 ///
 /// @param x The base as a UD60x18 number.
 /// @param y The exponent as a UD60x18 number.
@@ -521,7 +522,16 @@ function pow(UD60x18 x, UD60x18 y) pure returns (UD60x18 result) {
     // Conversely, if x < UNIT, use the equivalent formula.
     else {
         UD60x18 i = wrap(uUNIT_SQUARED / xUint);
-        UD60x18 w = exp2(mul(log2(i), y));
+        uint256 log2Inverse = log2(i).unwrap();
+
+        // The reciprocal and log2 round down. A reciprocal exponent of at least 192 implies x^y < 1e-18.
+        // Compare before multiplying so even an exponent of type(uint256).max cannot overflow.
+        uint256 maxProduct = (uEXP2_MAX_INPUT + 1) * uUNIT - 1;
+        if (log2Inverse != 0 && yUint > maxProduct / log2Inverse) {
+            return ZERO;
+        }
+
+        UD60x18 w = exp2(wrap(log2Inverse * yUint / uUNIT));
         result = wrap(uUNIT_SQUARED / w.unwrap());
     }
 

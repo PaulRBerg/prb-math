@@ -2,7 +2,8 @@
 pragma solidity >=0.8.19 <0.9.0;
 
 import { E, PI, UNIT, ZERO } from "src/ud60x18/Constants.sol";
-import { pow } from "src/ud60x18/Math.sol";
+import { PRBMath_UD60x18_Exp2_InputTooBig } from "src/ud60x18/Errors.sol";
+import { pow, powu } from "src/ud60x18/Math.sol";
 import { UD60x18 } from "src/ud60x18/ValueType.sol";
 
 import { UD60x18_Unit_Test } from "../../UD60x18.t.sol";
@@ -136,6 +137,44 @@ contract Pow_Unit_Test is UD60x18_Unit_Test {
 
     function test_Pow_BelowUnitBase_ExponentAboveUnit() external pure {
         assertEq(pow(UD60x18.wrap(0.9e18), UD60x18.wrap(1e18 + 1)), UD60x18.wrap(0.9e18));
+    }
+
+    function test_Pow_BelowUnitBase_ReciprocalExp2Limit() external pure {
+        UD60x18 x = UD60x18.wrap(0.5e18);
+        assertEq(pow(x, UD60x18.wrap(192e18 - 1)), ZERO);
+        assertEq(pow(x, UD60x18.wrap(192e18)), ZERO);
+    }
+
+    function test_Pow_BelowUnitBase_AgreesWithPowuOnUnderflow() external pure {
+        UD60x18 x = UD60x18.wrap(0.5e18);
+        UD60x18 expected = powu(x, 200);
+        assertEq(expected, ZERO);
+        assertEq(pow(x, UD60x18.wrap(200e18)), expected);
+    }
+
+    function test_Pow_BelowUnitBase_MaxExponent() external pure {
+        assertEq(pow(UD60x18.wrap(0.25e18), UD60x18.wrap(type(uint256).max)), ZERO);
+    }
+
+    function test_Pow_BelowUnitBase_FractionalReciprocalLog() external pure {
+        assertEq(pow(UD60x18.wrap(0.75e18), UD60x18.wrap(500e18 + 1)), ZERO);
+    }
+
+    function test_Pow_BelowUnitBase_PrecisionFloor() external pure {
+        UD60x18 x = UD60x18.wrap(0.5e18);
+        assertEq(pow(x, UD60x18.wrap(59e18)), UD60x18.wrap(1));
+        assertEq(pow(x, UD60x18.wrap(60e18)), ZERO);
+    }
+
+    function test_Pow_BelowUnitBase_ReciprocalLogRoundsToZero() external pure {
+        UD60x18 x = UD60x18.wrap(1e18 - 1);
+        assertEq(pow(x, UD60x18.wrap(2e18)), x);
+    }
+
+    function test_RevertWhen_Pow_AboveUnitBase_Exp2Limit() external {
+        UD60x18 y = UD60x18.wrap(192e18);
+        vm.expectRevert(abi.encodeWithSelector(PRBMath_UD60x18_Exp2_InputTooBig.selector, y));
+        pow(UD60x18.wrap(2e18), y);
     }
 
     function test_Pow_BaseUnitNeighbors() external pure {
