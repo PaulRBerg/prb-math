@@ -152,7 +152,10 @@ contract Pow_Unit_Test is UD60x18_Unit_Test {
         assertEq(pow(x, UD60x18.wrap(200e18)), expected);
     }
 
-    function test_Pow_BelowUnitBase_MaxExponent() external pure {
+    function test_Pow_BelowUnitBase_ReciprocalProductOverflows() external pure {
+        // The raw product would wrap to zero, even though the scaled product fits in uint256.
+        assertEq(pow(UD60x18.wrap(0.5e18), UD60x18.wrap(1 << 255)), ZERO);
+        // The scaled product itself would overflow.
         assertEq(pow(UD60x18.wrap(0.25e18), UD60x18.wrap(type(uint256).max)), ZERO);
     }
 
