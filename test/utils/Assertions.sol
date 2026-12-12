@@ -40,63 +40,27 @@ contract PRBMathAssertions is StdAssertions {
     }
 
     function assertEq(SD1x18[] memory a, SD1x18[] memory b) internal pure {
-        int256[] memory castedA;
-        int256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB);
+        assertEq(_asInt256Array(a), _asInt256Array(b));
     }
 
     function assertEq(SD1x18[] memory a, SD1x18[] memory b, string memory err) internal pure {
-        int256[] memory castedA;
-        int256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB, err);
+        assertEq(_asInt256Array(a), _asInt256Array(b), err);
     }
 
     function assertEq(SD1x18[] memory a, int64[] memory b) internal pure {
-        int256[] memory castedA;
-        int256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB);
+        assertEq(_asInt256Array(a), _asInt256Array(b));
     }
 
     function assertEq(SD1x18[] memory a, int64[] memory b, string memory err) internal pure {
-        int256[] memory castedA;
-        int256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB, err);
+        assertEq(_asInt256Array(a), _asInt256Array(b), err);
     }
 
     function assertEq(int64[] memory a, SD1x18[] memory b) internal pure {
-        int256[] memory castedA;
-        int256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB);
+        assertEq(_asInt256Array(a), _asInt256Array(b));
     }
 
     function assertEq(int64[] memory a, SD1x18[] memory b, string memory err) internal pure {
-        int256[] memory castedA;
-        int256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB, err);
+        assertEq(_asInt256Array(a), _asInt256Array(b), err);
     }
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -111,80 +75,60 @@ contract PRBMathAssertions is StdAssertions {
         assertEq(SD21x18.unwrap(a), SD21x18.unwrap(b), err);
     }
 
-    function assertEq(SD21x18 a, int64 b) internal pure {
+    function assertEq(SD21x18 a, int128 b) internal pure {
         assertEq(SD21x18.unwrap(a), b);
     }
 
-    function assertEq(SD21x18 a, int64 b, string memory err) internal pure {
+    function assertEq(SD21x18 a, int128 b, string memory err) internal pure {
         assertEq(SD21x18.unwrap(a), b, err);
     }
 
-    function assertEq(int64 a, SD21x18 b) internal pure {
+    function assertEq(int128 a, SD21x18 b) internal pure {
         assertEq(a, SD21x18.unwrap(b));
     }
 
-    function assertEq(int64 a, SD21x18 b, string memory err) internal pure {
+    function assertEq(int128 a, SD21x18 b, string memory err) internal pure {
         assertEq(a, SD21x18.unwrap(b), err);
     }
 
     function assertEq(SD21x18[] memory a, SD21x18[] memory b) internal pure {
-        int256[] memory castedA;
-        int256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB);
+        assertEq(_asInt256Array(a), _asInt256Array(b));
     }
 
     function assertEq(SD21x18[] memory a, SD21x18[] memory b, string memory err) internal pure {
-        int256[] memory castedA;
-        int256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB, err);
+        assertEq(_asInt256Array(a), _asInt256Array(b), err);
+    }
+
+    function assertEq(SD21x18[] memory a, int128[] memory b) internal pure {
+        assertEq(_asInt256Array(a), _asInt256Array(b));
+    }
+
+    function assertEq(SD21x18[] memory a, int128[] memory b, string memory err) internal pure {
+        assertEq(_asInt256Array(a), _asInt256Array(b), err);
+    }
+
+    function assertEq(int128[] memory a, SD21x18[] memory b) internal pure {
+        assertEq(_asInt256Array(a), _asInt256Array(b));
+    }
+
+    function assertEq(int128[] memory a, SD21x18[] memory b, string memory err) internal pure {
+        assertEq(_asInt256Array(a), _asInt256Array(b), err);
     }
 
     function assertEq(SD21x18[] memory a, int64[] memory b) internal pure {
-        int256[] memory castedA;
-        int256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB);
+        assertEq(_asInt256Array(a), _asInt256Array(b));
     }
 
     function assertEq(SD21x18[] memory a, int64[] memory b, string memory err) internal pure {
-        int256[] memory castedA;
-        int256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB, err);
+        assertEq(_asInt256Array(a), _asInt256Array(b), err);
     }
 
     function assertEq(int64[] memory a, SD21x18[] memory b) internal pure {
-        int256[] memory castedA;
-        int256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB);
+        assertEq(_asInt256Array(a), _asInt256Array(b));
     }
 
     function assertEq(int64[] memory a, SD21x18[] memory b, string memory err) internal pure {
-        int256[] memory castedA;
-        int256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB, err);
+        assertEq(_asInt256Array(a), _asInt256Array(b), err);
     }
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -216,55 +160,36 @@ contract PRBMathAssertions is StdAssertions {
     }
 
     function assertEq(SD59x18[] memory a, SD59x18[] memory b) internal pure {
-        int256[] memory castedA;
-        int256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB);
+        assertEq(_asInt256Array(a), _asInt256Array(b));
     }
 
     function assertEq(SD59x18[] memory a, SD59x18[] memory b, string memory err) internal pure {
-        int256[] memory castedA;
-        int256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB, err);
+        assertEq(_asInt256Array(a), _asInt256Array(b), err);
     }
 
     function assertEq(SD59x18[] memory a, int256[] memory b) internal pure {
-        int256[] memory castedA;
-        assembly {
-            castedA := a
-        }
-        assertEq(castedA, b);
+        assertEq(_asInt256Array(a), b);
     }
 
     function assertEq(SD59x18[] memory a, int256[] memory b, string memory err) internal pure {
-        int256[] memory castedA;
-        assembly {
-            castedA := a
-        }
-        assertEq(castedA, b, err);
+        assertEq(_asInt256Array(a), b, err);
     }
 
     function assertEq(int256[] memory a, SD59x18[] memory b) internal pure {
-        int256[] memory castedB;
-        assembly {
-            castedB := b
-        }
-        assertEq(a, b);
+        assertEq(a, _asInt256Array(b));
     }
 
     function assertEq(int256[] memory a, SD59x18[] memory b, string memory err) internal pure {
-        int256[] memory castedB;
-        assembly {
-            castedB := b
-        }
-        assertEq(a, b, err);
+        assertEq(a, _asInt256Array(b), err);
+    }
+
+    // Compare the raw two's-complement words as uint256 values for legacy mixed-array callers.
+    function assertEq(uint256[] memory a, SD59x18[] memory b) internal pure {
+        assertEq(a, _asUint256Array(b));
+    }
+
+    function assertEq(uint256[] memory a, SD59x18[] memory b, string memory err) internal pure {
+        assertEq(a, _asUint256Array(b), err);
     }
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -296,63 +221,27 @@ contract PRBMathAssertions is StdAssertions {
     }
 
     function assertEq(UD2x18[] memory a, UD2x18[] memory b) internal pure {
-        uint256[] memory castedA;
-        uint256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB);
+        assertEq(_asUint256Array(a), _asUint256Array(b));
     }
 
     function assertEq(UD2x18[] memory a, UD2x18[] memory b, string memory err) internal pure {
-        uint256[] memory castedA;
-        uint256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB, err);
+        assertEq(_asUint256Array(a), _asUint256Array(b), err);
     }
 
     function assertEq(UD2x18[] memory a, uint64[] memory b) internal pure {
-        uint256[] memory castedA;
-        uint256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB);
+        assertEq(_asUint256Array(a), _asUint256Array(b));
     }
 
     function assertEq(UD2x18[] memory a, uint64[] memory b, string memory err) internal pure {
-        uint256[] memory castedA;
-        uint256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB, err);
+        assertEq(_asUint256Array(a), _asUint256Array(b), err);
     }
 
     function assertEq(uint64[] memory a, UD2x18[] memory b) internal pure {
-        uint256[] memory castedA;
-        uint256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB);
+        assertEq(_asUint256Array(a), _asUint256Array(b));
     }
 
     function assertEq(uint64[] memory a, UD2x18[] memory b, string memory err) internal pure {
-        uint256[] memory castedA;
-        uint256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB, err);
+        assertEq(_asUint256Array(a), _asUint256Array(b), err);
     }
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -384,63 +273,27 @@ contract PRBMathAssertions is StdAssertions {
     }
 
     function assertEq(UD21x18[] memory a, UD21x18[] memory b) internal pure {
-        uint256[] memory castedA;
-        uint256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB);
+        assertEq(_asUint256Array(a), _asUint256Array(b));
     }
 
     function assertEq(UD21x18[] memory a, UD21x18[] memory b, string memory err) internal pure {
-        uint256[] memory castedA;
-        uint256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB, err);
+        assertEq(_asUint256Array(a), _asUint256Array(b), err);
     }
 
     function assertEq(UD21x18[] memory a, uint128[] memory b) internal pure {
-        uint256[] memory castedA;
-        uint256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB);
+        assertEq(_asUint256Array(a), _asUint256Array(b));
     }
 
     function assertEq(UD21x18[] memory a, uint128[] memory b, string memory err) internal pure {
-        uint256[] memory castedA;
-        uint256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB, err);
+        assertEq(_asUint256Array(a), _asUint256Array(b), err);
     }
 
     function assertEq(uint128[] memory a, UD21x18[] memory b) internal pure {
-        uint256[] memory castedA;
-        uint256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB);
+        assertEq(_asUint256Array(a), _asUint256Array(b));
     }
 
     function assertEq(uint128[] memory a, UD21x18[] memory b, string memory err) internal pure {
-        uint256[] memory castedA;
-        uint256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB, err);
+        assertEq(_asUint256Array(a), _asUint256Array(b), err);
     }
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -472,54 +325,97 @@ contract PRBMathAssertions is StdAssertions {
     }
 
     function assertEq(UD60x18[] memory a, UD60x18[] memory b) internal pure {
-        uint256[] memory castedA;
-        uint256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB);
+        assertEq(_asUint256Array(a), _asUint256Array(b));
     }
 
     function assertEq(UD60x18[] memory a, UD60x18[] memory b, string memory err) internal pure {
-        uint256[] memory castedA;
-        uint256[] memory castedB;
-        assembly {
-            castedA := a
-            castedB := b
-        }
-        assertEq(castedA, castedB, err);
+        assertEq(_asUint256Array(a), _asUint256Array(b), err);
     }
 
     function assertEq(UD60x18[] memory a, uint256[] memory b) internal pure {
-        uint256[] memory castedA;
-        assembly {
-            castedA := a
-        }
-        assertEq(castedA, b);
+        assertEq(_asUint256Array(a), b);
     }
 
     function assertEq(UD60x18[] memory a, uint256[] memory b, string memory err) internal pure {
-        uint256[] memory castedA;
-        assembly {
-            castedA := a
-        }
-        assertEq(castedA, b, err);
+        assertEq(_asUint256Array(a), b, err);
     }
 
-    function assertEq(uint256[] memory a, SD59x18[] memory b) internal pure {
-        uint256[] memory castedB;
-        assembly {
-            castedB := b
-        }
-        assertEq(a, b);
+    function assertEq(uint256[] memory a, UD60x18[] memory b) internal pure {
+        assertEq(a, _asUint256Array(b));
     }
 
-    function assertEq(uint256[] memory a, SD59x18[] memory b, string memory err) internal pure {
-        uint256[] memory castedB;
+    function assertEq(uint256[] memory a, UD60x18[] memory b, string memory err) internal pure {
+        assertEq(a, _asUint256Array(b), err);
+    }
+
+    /*//////////////////////////////////////////////////////////////////////////
+                                      ARRAY VIEWS
+    //////////////////////////////////////////////////////////////////////////*/
+
+    // Memory arrays store each element in a 32-byte word, so these views reuse the original memory allocation.
+    function _asInt256Array(SD1x18[] memory values) private pure returns (int256[] memory result) {
         assembly {
-            castedB := b
+            result := values
         }
-        assertEq(a, b, err);
+    }
+
+    function _asInt256Array(int64[] memory values) private pure returns (int256[] memory result) {
+        assembly {
+            result := values
+        }
+    }
+
+    function _asInt256Array(SD21x18[] memory values) private pure returns (int256[] memory result) {
+        assembly {
+            result := values
+        }
+    }
+
+    function _asInt256Array(int128[] memory values) private pure returns (int256[] memory result) {
+        assembly {
+            result := values
+        }
+    }
+
+    function _asInt256Array(SD59x18[] memory values) private pure returns (int256[] memory result) {
+        assembly {
+            result := values
+        }
+    }
+
+    function _asUint256Array(SD59x18[] memory values) private pure returns (uint256[] memory result) {
+        assembly {
+            result := values
+        }
+    }
+
+    function _asUint256Array(UD2x18[] memory values) private pure returns (uint256[] memory result) {
+        assembly {
+            result := values
+        }
+    }
+
+    function _asUint256Array(uint64[] memory values) private pure returns (uint256[] memory result) {
+        assembly {
+            result := values
+        }
+    }
+
+    function _asUint256Array(UD21x18[] memory values) private pure returns (uint256[] memory result) {
+        assembly {
+            result := values
+        }
+    }
+
+    function _asUint256Array(uint128[] memory values) private pure returns (uint256[] memory result) {
+        assembly {
+            result := values
+        }
+    }
+
+    function _asUint256Array(UD60x18[] memory values) private pure returns (uint256[] memory result) {
+        assembly {
+            result := values
+        }
     }
 }
