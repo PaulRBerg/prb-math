@@ -1,4 +1,6 @@
 # directories
+/.ai/
+/.serena/memories/
 cache
 node_modules
 out

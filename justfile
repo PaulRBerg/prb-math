@@ -1,28 +1,11 @@
-set allow-duplicate-variables
-set allow-duplicate-recipes
+set positional-arguments
 set shell := ["bash", "-euo", "pipefail", "-c"]
-set unstable
 
-# ---------------------------------------------------------------------------- #
-#                                 DEPENDENCIES                                 #
-# ---------------------------------------------------------------------------- #
-
-# Bun: https://bun.sh
 bun := require("bun")
-
-# Foundry: https://book.getfoundry.sh
 forge := require("forge")
 
-# ---------------------------------------------------------------------------- #
-#                                   CONSTANTS                                  #
-# ---------------------------------------------------------------------------- #
-
-GLOBS_PRETTIER := "\"**/*.{json,md,yml}\""
-GLOBS_SOLHINT := "\"{src,test}/**/*.sol\""
-
-# ---------------------------------------------------------------------------- #
-#                                   COMMANDS                                   #
-# ---------------------------------------------------------------------------- #
+GLOBS_PRETTIER := "**/*.{json,md,yml}"
+GLOBS_SOLHINT := "{src,test}/**/*.sol"
 
 # Show available commands
 default:
@@ -31,89 +14,63 @@ default:
 # Build the project
 [group("commands")]
 @build:
-    forge build
+    {{ quote(forge) }} build
 alias b := build
 
 # Clean build artifacts
 [group("commands")]
 @clean:
-    bunx del-cli cache out
+    {{ quote(forge) }} clean
 alias c := clean
 
 # Run tests
 [group("commands")]
 @test *args:
-    forge test {{ args }}
+    {{ quote(forge) }} test "$@"
 alias t := test
-
-# ---------------------------------------------------------------------------- #
-#                                    CHECKS                                    #
-# ---------------------------------------------------------------------------- #
 
 # Run all code checks
 [group("checks")]
-@full-check:
-    just _run-with-status prettier-check
-    just _run-with-status solhint-check
-    just _run-with-status forge-check
-    echo ""
-    echo -e '{{ GREEN }}All code checks passed!{{ NORMAL }}'
+full-check: prettier-check solhint-check forge-check
 alias fc := full-check
 
 # Run all code fixes
 [group("checks")]
-@full-write:
-    just _run-with-status prettier-write
-    just _run-with-status solhint-write
-    just _run-with-status forge-write
-    echo ""
-    echo -e '{{ GREEN }}All code fixes applied!{{ NORMAL }}'
+full-write: prettier-write solhint-write forge-write
 alias fw := full-write
 
 # Check Forge formatting
 [group("checks")]
 @forge-check:
-    forge fmt --check
+    {{ quote(forge) }} fmt --check
 alias fgc := forge-check
 
 # Format with Forge
 [group("checks")]
 @forge-write:
-    forge fmt
+    {{ quote(forge) }} fmt
 alias fgw := forge-write
 
 # Check Prettier formatting
 [group("checks")]
 @prettier-check +globs=GLOBS_PRETTIER:
-    bun prettier --check --cache {{ globs }}
+    {{ quote(bun) }} prettier --check --cache "$@"
 alias pc := prettier-check
 
 # Format with Prettier
 [group("checks")]
 @prettier-write +globs=GLOBS_PRETTIER:
-    bun prettier --write --cache {{ globs }}
+    {{ quote(bun) }} prettier --write --cache "$@"
 alias pw := prettier-write
 
 # Check Solhint linting
 [group("checks")]
 @solhint-check +globs=GLOBS_SOLHINT:
-    bun solhint {{ globs }}
+    {{ quote(bun) }} solhint "$@"
 alias shc := solhint-check
 
 # Fix Solhint issues
 [group("checks")]
 @solhint-write +globs=GLOBS_SOLHINT:
-    bun solhint --fix {{ globs }}
+    {{ quote(bun) }} solhint --fix --noPrompt "$@"
 alias shw := solhint-write
-
-# ---------------------------------------------------------------------------- #
-#                                   UTILITIES                                  #
-# ---------------------------------------------------------------------------- #
-
-# Private recipe to run a check with formatted output
-@_run-with-status recipe:
-    echo ""
-    echo -e '{{ CYAN }}→ Running {{ recipe }}...{{ NORMAL }}'
-    just {{ recipe }}
-    echo -e '{{ GREEN }}✓ {{ recipe }} completed{{ NORMAL }}'
-alias rws := _run-with-status
