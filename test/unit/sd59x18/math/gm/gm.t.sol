@@ -10,103 +10,76 @@ import { SD59x18 } from "src/sd59x18/ValueType.sol";
 import { SD59x18_Unit_Test } from "../../SD59x18.t.sol";
 
 contract Gm_Unit_Test is SD59x18_Unit_Test {
-    /// @dev Greatest number whose non-fixed-point square fits within int256
+    /// @dev Greatest raw operand whose square fits in int256.
     SD59x18 internal constant SQRT_MAX_INT256 = SD59x18.wrap(240615969168004511545_033772477625056927);
-    /// @dev Smallest number whose non-fixed-point square fits within int256
+    /// @dev Smallest raw operand whose square fits in int256.
     SD59x18 internal constant NEGATIVE_SQRT_MAX_INT256 = SD59x18.wrap(-240615969168004511545033772477625056927);
 
-    function oneOperandZeroSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: 0, y: PI, expected: 0 }));
-        sets.push(set({ x: PI, y: 0, expected: 0 }));
-        return sets;
+    function test_Gm_OneOperandZero() external pure {
+        assertEq(gm(sd(0), PI), 0);
+        assertEq(gm(PI, sd(0)), 0);
     }
 
-    function test_Gm_OneOperandZero() external parameterizedTest(oneOperandZeroSets()) {
-        SD59x18 actual = gm(s.x, s.y);
-        assertEq(actual, s.expected, "SD59x18 gm");
-    }
-
-    modifier whenOperandsNotZero() {
-        _;
-    }
-
-    function test_RevertWhen_ProductNegative_A() external whenOperandsNotZero {
+    function test_RevertWhen_ProductNegative_NegativeX() external {
         SD59x18 x = sd(-1e18);
         SD59x18 y = PI;
         vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Gm_NegativeProduct.selector, x, y));
         gm(x, y);
     }
 
-    function test_RevertWhen_ProductNegative_B() external whenOperandsNotZero {
+    function test_RevertWhen_ProductNegative_NegativeY() external {
         SD59x18 x = PI;
         SD59x18 y = sd(-1e18);
         vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Gm_NegativeProduct.selector, x, y));
         gm(x, y);
     }
 
-    modifier whenProductPositive() {
-        _;
-    }
-
-    function test_RevertWhen_ProductOverflow_A() external whenOperandsNotZero whenProductPositive {
+    function test_RevertWhen_RawProductUnderflows() external {
         SD59x18 x = MIN_SD59x18;
-        SD59x18 y = sd(0.000000000000000002e18);
+        SD59x18 y = sd(2);
         vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Gm_Overflow.selector, x, y));
         gm(x, y);
     }
 
-    function test_RevertWhen_ProductOverflow_B() external whenOperandsNotZero whenProductPositive {
+    function test_RevertWhen_RawProductOverflows_NegativeOperands() external {
         SD59x18 x = NEGATIVE_SQRT_MAX_INT256;
         SD59x18 y = NEGATIVE_SQRT_MAX_INT256 - sd(1);
         vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Gm_Overflow.selector, x, y));
         gm(x, y);
     }
 
-    function test_RevertWhen_ProductOverflow_C() external whenOperandsNotZero whenProductPositive {
+    function test_RevertWhen_RawProductOverflows_SquareRootPlusOne() external {
         SD59x18 x = SQRT_MAX_INT256 + sd(1);
-        SD59x18 y = SQRT_MAX_INT256 + sd(1);
-        vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Gm_Overflow.selector, x, y));
-        gm(x, y);
+        vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Gm_Overflow.selector, x, x));
+        gm(x, x);
     }
 
-    function test_RevertWhen_ProductOverflow_D() external whenOperandsNotZero whenProductPositive {
+    function test_RevertWhen_RawProductOverflows_MaxOperand() external {
         SD59x18 x = MAX_SD59x18;
-        SD59x18 y = sd(0.000000000000000002e18);
+        SD59x18 y = sd(2);
         vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Gm_Overflow.selector, x, y));
         gm(x, y);
     }
 
-    modifier whenProductDoesNotOverflow() {
-        _;
-    }
-
-    function gmSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: MIN_WHOLE_SD59x18, y: -0.000000000000000001e18, expected: SQRT_MAX_INT256 }));
-        sets.push(set({ x: NEGATIVE_SQRT_MAX_INT256, y: NEGATIVE_SQRT_MAX_INT256, expected: SQRT_MAX_INT256 }));
-        sets.push(set({ x: -2404.8e18, y: -7899.210662e18, expected: 4358_442588812843362311 }));
-        sets.push(set({ x: -322.47e18, y: -674.77e18, expected: 466_468736251423392217 }));
-        sets.push(set({ x: NEGATIVE_PI, y: -8.2e18, expected: 5_075535416036056441 }));
-        sets.push(set({ x: NEGATIVE_E, y: -89.01e18, expected: 15_554879155787087514 }));
-        sets.push(set({ x: -2e18, y: -8e18, expected: 4e18 }));
-        sets.push(set({ x: -1e18, y: -4e18, expected: 2e18 }));
-        sets.push(set({ x: -1e18, y: -1e18, expected: 1e18 }));
-        sets.push(set({ x: 1e18, y: 1e18, expected: 1e18 }));
-        sets.push(set({ x: 1e18, y: 4e18, expected: 2e18 }));
-        sets.push(set({ x: 2e18, y: 8e18, expected: 4e18 }));
-        sets.push(set({ x: E, y: 89.01e18, expected: 15_554879155787087514 }));
-        sets.push(set({ x: PI, y: 8.2e18, expected: 5_075535416036056441 }));
-        sets.push(set({ x: 322.47e18, y: 674.77e18, expected: 466_468736251423392217 }));
-        sets.push(set({ x: 2404.8e18, y: 7899.210662e18, expected: 4358_442588812843362311 }));
-        sets.push(set({ x: SQRT_MAX_INT256, y: SQRT_MAX_INT256, expected: SQRT_MAX_INT256 }));
-        sets.push(set({ x: MAX_WHOLE_SD59x18, y: 0.000000000000000001e18, expected: SQRT_MAX_INT256 }));
-        sets.push(set({ x: MAX_SD59x18, y: 0.000000000000000001e18, expected: SQRT_MAX_INT256 }));
-        return sets;
-    }
-
-    function test_Gm() external parameterizedTest(gmSets()) whenOperandsNotZero whenProductPositive whenProductDoesNotOverflow {
-        SD59x18 actual = gm(s.x, s.y);
-        assertEq(actual, s.expected, "SD59x18 gm");
+    function test_Gm() external pure {
+        assertEq(gm(MIN_WHOLE_SD59x18, sd(-1)), SQRT_MAX_INT256);
+        assertEq(gm(NEGATIVE_SQRT_MAX_INT256, NEGATIVE_SQRT_MAX_INT256), SQRT_MAX_INT256);
+        assertEq(gm(sd(-2404.8e18), sd(-7899.210662e18)), 4358_442588812843362311);
+        assertEq(gm(sd(-322.47e18), sd(-674.77e18)), 466_468736251423392217);
+        assertEq(gm(NEGATIVE_PI, sd(-8.2e18)), 5_075535416036056441);
+        assertEq(gm(NEGATIVE_E, sd(-89.01e18)), 15_554879155787087514);
+        assertEq(gm(sd(-2e18), sd(-8e18)), 4e18);
+        assertEq(gm(sd(-1e18), sd(-4e18)), 2e18);
+        assertEq(gm(sd(-1e18), sd(-1e18)), 1e18);
+        assertEq(gm(sd(1e18), sd(1e18)), 1e18);
+        assertEq(gm(sd(1e18), sd(4e18)), 2e18);
+        assertEq(gm(sd(2e18), sd(8e18)), 4e18);
+        assertEq(gm(E, sd(89.01e18)), 15_554879155787087514);
+        assertEq(gm(PI, sd(8.2e18)), 5_075535416036056441);
+        assertEq(gm(sd(322.47e18), sd(674.77e18)), 466_468736251423392217);
+        assertEq(gm(sd(2404.8e18), sd(7899.210662e18)), 4358_442588812843362311);
+        assertEq(gm(SQRT_MAX_INT256, SQRT_MAX_INT256), SQRT_MAX_INT256);
+        assertEq(gm(MAX_WHOLE_SD59x18, sd(1)), SQRT_MAX_INT256);
+        assertEq(gm(MAX_SD59x18, sd(1)), SQRT_MAX_INT256);
     }
 }

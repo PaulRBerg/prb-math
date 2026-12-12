@@ -2,12 +2,10 @@ abs.t.sol
 ├── when x is zero
 │  └── it should return zero
 └── when x is not zero
-   ├── when x negative
-   │  ├── when x is equal to min sd59x18
+   ├── when x is negative
+   │  ├── when x equals MIN_SD59x18
    │  │  └── it should revert
-   │  └── when x is greater than min ud60x18
+   │  └── when x is greater than MIN_SD59x18
    │     └── it should return the correct value
    └── when x is positive
       └── it should return the correct value
-
-

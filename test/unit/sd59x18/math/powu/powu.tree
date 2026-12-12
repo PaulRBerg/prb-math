@@ -6,15 +6,20 @@ powu.t.sol
 │     └── it should return zero
 └── when the base is not zero
    ├── when the exponent is zero
-   │  └── it should return the unit number
-   └── when the exponent is not zero
-      ├── when the result overflows uint256
-      │  └── it should revert
-      └── when the result does not overflow uint256
-         ├── when the result overflows or underflows sd59x18
+   │  └── it should return the unit number, including for MIN_SD59x18
+   ├── when the exponent is one
+   │  └── it should return the base, including MIN_SD59x18
+   └── when the exponent is greater than one
+      ├── when the base is MIN_SD59x18
+      │  └── it should revert with PRBMath_SD59x18_Abs_MinSD59x18
+      └── when the base is greater than MIN_SD59x18
+         ├── when an intermediate scaled product exceeds the uint256 range
          │  └── it should revert
-         └── when the result does not overflow or underflow sd59x18
-            ├── when the base is negative
-            │  └── it should return the correct value
-            └── when the base is positive
-               └── it should return the correct value
+         └── when the unsigned scaled products fit in uint256
+            ├── when the signed result is outside the SD59x18 range
+            │  └── it should revert
+            └── when the signed result fits in SD59x18
+               ├── when the base is negative
+               │  └── it should return the correct value, including MIN_SD59x18
+               └── when the base is positive
+                  └── it should return the correct value

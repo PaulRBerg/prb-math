@@ -2,11 +2,10 @@ gm.t.sol
 ├── when one of the operands is zero
 │  └── it should return zero
 └── when neither operand is zero
-   ├── when the product of x and y is negative
+   ├── when the raw product falls outside the int256 range
    │  └── it should revert
-   └── when the product of x and y is positive
-     ├── when the product of x and y overflows
-     │  └── it should revert
-     └── when the product of x and y does not overflow
-        └── it should return the correct value
-
+   └── when the raw product fits in int256
+      ├── when the product is negative
+      │  └── it should revert
+      └── when the product is positive
+         └── it should return the square root rounded down

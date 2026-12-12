@@ -1,61 +1,42 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity >=0.8.19 <0.9.0;
 
+import { sd } from "src/sd59x18/Casting.sol";
 import { E, MAX_SD59x18, MAX_WHOLE_SD59x18, MIN_SD59x18, MIN_WHOLE_SD59x18, PI } from "src/sd59x18/Constants.sol";
 import { convert } from "src/sd59x18/Conversions.sol";
 
 import { SD59x18_Unit_Test } from "../../SD59x18.t.sol";
 
 contract ConvertFrom_Unit_Test is SD59x18_Unit_Test {
-    function ltAbsoluteUnitSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: -1e18 + 1 }));
-        sets.push(set({ x: -1 }));
-        sets.push(set({ x: 0 }));
-        sets.push(set({ x: 1 }));
-        sets.push(set({ x: 1e18 - 1 }));
-        return sets;
+    function test_ConvertFrom_MagnitudeLtUnit() external pure {
+        assertEq(convert(sd(-1e18 + 1)), 0);
+        assertEq(convert(sd(-1)), 0);
+        assertEq(convert(sd(0)), 0);
+        assertEq(convert(sd(1)), 0);
+        assertEq(convert(sd(1e18 - 1)), 0);
     }
 
-    function test_ConvertFrom_LtAbsoluteUnit() external parameterizedTest(ltAbsoluteUnitSets()) {
-        int256 actual = convert(s.x);
-        int256 expected = 0;
-        assertEq(actual, expected, "SD59x18 convertFrom");
-    }
-
-    modifier whenGteAbsoluteUnit() {
-        _;
-    }
-
-    function gteAbsoluteUnitSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: MIN_SD59x18, expected: MIN_SCALED_SD59x18 }));
-        sets.push(set({ x: MIN_WHOLE_SD59x18, expected: MIN_SCALED_SD59x18 }));
-        sets.push(set({ x: -4.2e45, expected: -4.2e27 }));
-        sets.push(set({ x: -1729e18, expected: -0.000000000000001729e18 }));
-        sets.push(set({ x: NEGATIVE_PI, expected: -0.000000000000000003e18 }));
-        sets.push(set({ x: NEGATIVE_E, expected: -0.000000000000000002e18 }));
-        sets.push(set({ x: -2e18 - 1, expected: -0.000000000000000002e18 }));
-        sets.push(set({ x: -2e18, expected: -0.000000000000000002e18 }));
-        sets.push(set({ x: -2e18 + 1, expected: -0.000000000000000001e18 }));
-        sets.push(set({ x: -1e18, expected: -0.000000000000000001e18 }));
-        sets.push(set({ x: 1e18, expected: 0.000000000000000001e18 }));
-        sets.push(set({ x: 1e18 + 1, expected: 0.000000000000000001e18 }));
-        sets.push(set({ x: 2e18 - 1, expected: 0.000000000000000001e18 }));
-        sets.push(set({ x: 2e18, expected: 0.000000000000000002e18 }));
-        sets.push(set({ x: 2e18 + 1, expected: 0.000000000000000002e18 }));
-        sets.push(set({ x: E, expected: 0.000000000000000002e18 }));
-        sets.push(set({ x: PI, expected: 0.000000000000000003e18 }));
-        sets.push(set({ x: 1729e18, expected: 0.000000000000001729e18 }));
-        sets.push(set({ x: 4.2e45, expected: 4.2e27 }));
-        sets.push(set({ x: MAX_WHOLE_SD59x18, expected: MAX_SCALED_SD59x18 }));
-        sets.push(set({ x: MAX_SD59x18, expected: MAX_SCALED_SD59x18 }));
-        return sets;
-    }
-
-    function test_ConvertFrom() external parameterizedTest(gteAbsoluteUnitSets()) whenGteAbsoluteUnit {
-        int256 actual = convert(s.x);
-        int256 expected = s.expected.unwrap();
-        assertEq(actual, expected, "SD59x18 convertFrom");
+    function test_ConvertFrom() external pure {
+        assertEq(convert(MIN_SD59x18), MIN_SCALED_SD59x18.unwrap());
+        assertEq(convert(MIN_WHOLE_SD59x18), MIN_SCALED_SD59x18.unwrap());
+        assertEq(convert(sd(-4.2e45)), -4.2e27);
+        assertEq(convert(sd(-1729e18)), -1729);
+        assertEq(convert(NEGATIVE_PI), -3);
+        assertEq(convert(NEGATIVE_E), -2);
+        assertEq(convert(sd(-2e18 - 1)), -2);
+        assertEq(convert(sd(-2e18)), -2);
+        assertEq(convert(sd(-2e18 + 1)), -1);
+        assertEq(convert(sd(-1e18)), -1);
+        assertEq(convert(sd(1e18)), 1);
+        assertEq(convert(sd(1e18 + 1)), 1);
+        assertEq(convert(sd(2e18 - 1)), 1);
+        assertEq(convert(sd(2e18)), 2);
+        assertEq(convert(sd(2e18 + 1)), 2);
+        assertEq(convert(E), 2);
+        assertEq(convert(PI), 3);
+        assertEq(convert(sd(1729e18)), 1729);
+        assertEq(convert(sd(4.2e45)), 4.2e27);
+        assertEq(convert(MAX_WHOLE_SD59x18), MAX_SCALED_SD59x18.unwrap());
+        assertEq(convert(MAX_SD59x18), MAX_SCALED_SD59x18.unwrap());
     }
 }

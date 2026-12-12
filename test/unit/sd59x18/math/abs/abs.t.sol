@@ -11,63 +11,38 @@ import { SD59x18_Unit_Test } from "../../SD59x18.t.sol";
 
 contract Abs_Unit_Test is SD59x18_Unit_Test {
     function test_Abs_Zero() external pure {
-        SD59x18 x = ZERO;
-        SD59x18 actual = abs(x);
-        SD59x18 expected = ZERO;
-        assertEq(actual, expected, "SD59x18 abs");
+        assertEq(abs(ZERO), ZERO);
     }
 
-    modifier whenNotZero() {
-        _;
-    }
-
-    function test_RevertWhen_MinSD59x18() external whenNotZero {
+    function test_RevertWhen_MinSD59x18() external {
         SD59x18 x = MIN_SD59x18;
         vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Abs_MinSD59x18.selector));
         abs(x);
     }
 
-    modifier whenNotMinSD59x18() {
-        _;
+    function test_Abs_Negative() external pure {
+        assertEq(abs(MIN_SD59x18 + sd(1)), MAX_SD59x18);
+        assertEq(abs(MIN_WHOLE_SD59x18), MAX_WHOLE_SD59x18);
+        assertEq(abs(sd(-1e24)), 1e24);
+        assertEq(abs(sd(-4.2e18)), 4.2e18);
+        assertEq(abs(NEGATIVE_PI), PI);
+        assertEq(abs(sd(-2e18)), 2e18);
+        assertEq(abs(sd(-1.125e18)), 1.125e18);
+        assertEq(abs(sd(-1e18)), 1e18);
+        assertEq(abs(sd(-0.5e18)), 0.5e18);
+        assertEq(abs(sd(-0.1e18)), 0.1e18);
     }
 
-    function negativeSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: MIN_SD59x18 + sd(1), expected: MAX_SD59x18 }));
-        sets.push(set({ x: MIN_WHOLE_SD59x18, expected: MAX_WHOLE_SD59x18 }));
-        sets.push(set({ x: -1e24, expected: 1e24 }));
-        sets.push(set({ x: -4.2e18, expected: 4.2e18 }));
-        sets.push(set({ x: NEGATIVE_PI, expected: PI }));
-        sets.push(set({ x: -2e18, expected: 2e18 }));
-        sets.push(set({ x: -1.125e18, expected: 1.125e18 }));
-        sets.push(set({ x: -1e18, expected: 1e18 }));
-        sets.push(set({ x: -0.5e18, expected: 0.5e18 }));
-        sets.push(set({ x: -0.1e18, expected: 0.1e18 }));
-        return sets;
-    }
-
-    function test_Abs_Negative() external parameterizedTest(negativeSets()) whenNotZero whenNotMinSD59x18 {
-        SD59x18 actual = abs(s.x);
-        assertEq(actual, s.expected, "SD59x18 abs");
-    }
-
-    function positiveSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: 0.1e18, expected: 0.1e18 }));
-        sets.push(set({ x: 0.5e18, expected: 0.5e18 }));
-        sets.push(set({ x: 1e18, expected: 1e18 }));
-        sets.push(set({ x: 1.125e18, expected: 1.125e18 }));
-        sets.push(set({ x: 2e18, expected: 2e18 }));
-        sets.push(set({ x: PI, expected: PI }));
-        sets.push(set({ x: 4.2e18, expected: 4.2e18 }));
-        sets.push(set({ x: 1e24, expected: 1e24 }));
-        sets.push(set({ x: MAX_WHOLE_SD59x18, expected: MAX_WHOLE_SD59x18 }));
-        sets.push(set({ x: MAX_SD59x18, expected: MAX_SD59x18 }));
-        return sets;
-    }
-
-    function test_Abs() external parameterizedTest(positiveSets()) whenNotZero whenNotMinSD59x18 {
-        SD59x18 actual = abs(s.x);
-        assertEq(actual, s.expected, "SD59x18 abs");
+    function test_Abs_Positive() external pure {
+        assertEq(abs(sd(0.1e18)), 0.1e18);
+        assertEq(abs(sd(0.5e18)), 0.5e18);
+        assertEq(abs(sd(1e18)), 1e18);
+        assertEq(abs(sd(1.125e18)), 1.125e18);
+        assertEq(abs(sd(2e18)), 2e18);
+        assertEq(abs(PI), PI);
+        assertEq(abs(sd(4.2e18)), 4.2e18);
+        assertEq(abs(sd(1e24)), 1e24);
+        assertEq(abs(MAX_WHOLE_SD59x18), MAX_WHOLE_SD59x18);
+        assertEq(abs(MAX_SD59x18), MAX_SD59x18);
     }
 }

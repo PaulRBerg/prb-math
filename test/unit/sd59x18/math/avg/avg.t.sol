@@ -1,143 +1,69 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity >=0.8.19 <0.9.0;
 
+import { sd } from "src/sd59x18/Casting.sol";
 import { MAX_SD59x18, MAX_WHOLE_SD59x18, MIN_SD59x18, MIN_WHOLE_SD59x18, ZERO } from "src/sd59x18/Constants.sol";
 import { avg } from "src/sd59x18/Math.sol";
-import { SD59x18 } from "src/sd59x18/ValueType.sol";
 
 import { SD59x18_Unit_Test } from "../../SD59x18.t.sol";
 
 contract Avg_Unit_Test is SD59x18_Unit_Test {
     function test_Avg_BothOperandsZero() external pure {
-        SD59x18 x = ZERO;
-        SD59x18 y = ZERO;
-        SD59x18 actual = avg(x, y);
-        SD59x18 expected = ZERO;
-        assertEq(actual, expected, "SD59x18 avg");
+        assertEq(avg(ZERO, ZERO), ZERO);
     }
 
-    function onlyOneOperandZeroSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: -3e18, y: 0, expected: -1.5e18 }));
-        sets.push(set({ x: 0, y: -3e18, expected: -1.5e18 }));
-        sets.push(set({ x: 0, y: 3e18, expected: 1.5e18 }));
-        sets.push(set({ x: 3e18, y: 0, expected: 1.5e18 }));
-        return sets;
+    function test_Avg_OnlyOneOperandZero() external pure {
+        assertEq(avg(sd(-3e18), sd(0)), -1.5e18);
+        assertEq(avg(sd(0), sd(-3e18)), -1.5e18);
+        assertEq(avg(sd(0), sd(3e18)), 1.5e18);
+        assertEq(avg(sd(3e18), sd(0)), 1.5e18);
     }
 
-    function test_Avg_OnlyOneOperandZero() external parameterizedTest(onlyOneOperandZeroSets()) {
-        SD59x18 actual = avg(s.x, s.y);
-        assertEq(actual, s.expected, "SD59x18 avg");
+    function test_Avg_OneOperandNegativeTheOtherPositive() external pure {
+        assertEq(avg(MIN_SD59x18, MAX_SD59x18), 0);
+        assertEq(avg(MIN_WHOLE_SD59x18, MAX_WHOLE_SD59x18), 0);
+        assertEq(avg(sd(-2), sd(4)), 1);
+        assertEq(avg(sd(-1), sd(3)), 1);
+        assertEq(avg(sd(-1), sd(2)), 0);
     }
 
-    modifier whenNeitherOperandZero() {
-        _;
-    }
-
-    function oneOperandNegativeTheOtherPositiveSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: MIN_SD59x18, y: MAX_SD59x18, expected: 0 }));
-        sets.push(set({ x: MIN_WHOLE_SD59x18, y: MAX_WHOLE_SD59x18, expected: 0 }));
-        sets.push(set({ x: -4e18, y: -2e18, expected: -3e18 }));
-        sets.push(set({ x: -2e18, y: -2e18, expected: -2e18 }));
-        sets.push(set({ x: -0.000000000000000002e18, y: 0.000000000000000004e18, expected: 0.000000000000000001e18 }));
-        sets.push(set({ x: -0.000000000000000001e18, y: 0.000000000000000003e18, expected: 0.000000000000000001e18 }));
-        sets.push(set({ x: -0.000000000000000001e18, y: 0.000000000000000002e18, expected: 0 }));
-        return sets;
-    }
-
-    function test_Avg_OneOperandNegativeTheOtherPositive()
-        external
-        parameterizedTest(oneOperandNegativeTheOtherPositiveSets())
-        whenNeitherOperandZero
-    {
-        SD59x18 actual = avg(s.x, s.y);
-        assertEq(actual, s.expected, "SD59x18 avg");
-    }
-
-    function bothOperandsNegativeSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(
-            set({
-                x: MIN_WHOLE_SD59x18,
-                y: MIN_SD59x18,
-                expected: -57896044618658097711785492504343953926634992332820282019728_396001978282409984
-            })
+    function test_Avg_BothOperandsNegative() external pure {
+        assertEq(
+            avg(MIN_WHOLE_SD59x18, MIN_SD59x18), -57896044618658097711785492504343953926634992332820282019728_396001978282409984
         );
-        sets.push(set({ x: -4e18, y: -2e18, expected: -3e18 }));
-        sets.push(set({ x: -2e18, y: -2e18, expected: -2e18 }));
-        sets.push(set({ x: -0.000000000000000002e18, y: -0.000000000000000004e18, expected: -0.000000000000000003e18 }));
-        sets.push(set({ x: -0.000000000000000001e18, y: -0.000000000000000003e18, expected: -0.000000000000000002e18 }));
-        sets.push(set({ x: -0.000000000000000001e18, y: -0.000000000000000002e18, expected: -0.000000000000000001e18 }));
-        return sets;
+        assertEq(avg(sd(-4e18), sd(-2e18)), -3e18);
+        assertEq(avg(sd(-2e18), sd(-2e18)), -2e18);
+        assertEq(avg(sd(-2), sd(-4)), -3);
+        assertEq(avg(sd(-1), sd(-3)), -2);
+        assertEq(avg(sd(-1), sd(-2)), -1);
     }
 
-    function test_Avg_BothOperandsNegative() external parameterizedTest(bothOperandsNegativeSets()) whenNeitherOperandZero {
-        SD59x18 actual = avg(s.x, s.y);
-        assertEq(actual, s.expected, "SD59x18 avg");
+    function test_Avg_BothOperandsEven() external pure {
+        assertEq(avg(sd(2), sd(4)), 3);
+        assertEq(avg(sd(2e18), sd(2e18)), 2e18);
+        assertEq(avg(sd(4e18), sd(8e18)), 6e18);
+        assertEq(avg(sd(99e18), sd(200e18)), 149.5e18);
+        assertEq(avg(sd(100e18), sd(200e18)), 150e18);
+        assertEq(avg(sd(1e24), sd(1e25)), 5.5e24);
     }
 
-    modifier whenBothOperandsPositive() {
-        _;
+    function test_Avg_BothOperandsOdd() external pure {
+        assertEq(avg(sd(1), sd(3)), 2);
+        assertEq(avg(sd(1e18 + 1), sd(1e18 + 1)), 1e18 + 1);
+        assertEq(avg(sd(3e18 + 1), sd(7e18 + 1)), 5e18 + 1);
+        assertEq(avg(sd(99e18 + 1), sd(199e18 + 1)), 149e18 + 1);
+        assertEq(avg(sd(1e24 + 1), sd(1e25 + 1)), 5.5e24 + 1);
+        assertEq(avg(MAX_SD59x18, MAX_SD59x18), MAX_SD59x18);
     }
 
-    function bothOperandsEvenSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: 0.000000000000000002e18, y: 0.000000000000000004e18, expected: 0.000000000000000003e18 }));
-        sets.push(set({ x: 2e18, y: 2e18, expected: 2e18 }));
-        sets.push(set({ x: 4e18, y: 8e18, expected: 6e18 }));
-        sets.push(set({ x: 100e18, y: 200e18, expected: 150e18 }));
-        sets.push(set({ x: 1e24, y: 1e25, expected: 5.5e24 }));
-        return sets;
-    }
-
-    function test_Avg_BothOperandsEven()
-        external
-        parameterizedTest(bothOperandsEvenSets())
-        whenNeitherOperandZero
-        whenBothOperandsPositive
-    {
-        SD59x18 actual = avg(s.x, s.y);
-        assertEq(actual, s.expected, "SD59x18 avg");
-    }
-
-    function bothOperandsOddSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: 0.000000000000000001e18, y: 0.000000000000000003e18, expected: 0.000000000000000002e18 }));
-        sets.push(set({ x: 1e18 + 1, y: 1e18 + 1, expected: 1e18 + 1 }));
-        sets.push(set({ x: 3e18 + 1, y: 7e18 + 1, expected: 5e18 + 1 }));
-        sets.push(set({ x: 99e18 + 1, y: 199e18 + 1, expected: 149e18 + 1 }));
-        sets.push(set({ x: 1e24 + 1, y: 1e25 + 1, expected: 5.5e24 + 1 }));
-        sets.push(set({ x: MAX_SD59x18, y: MAX_SD59x18, expected: MAX_SD59x18 }));
-        return sets;
-    }
-
-    function test_Avg_BothOperandsOdd() external parameterizedTest(bothOperandsOddSets()) {
-        SD59x18 actual = avg(s.x, s.y);
-        logSd(s.x);
-        logSd(s.y);
-        assertEq(actual, s.expected, "SD59x18 avg");
-    }
-
-    function oneOperandEvenTheOtherOddSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: 0.000000000000000001e18, y: 0.000000000000000002e18, expected: 0.000000000000000001e18 }));
-        sets.push(set({ x: 1e18 + 1, y: 2e18, expected: 1.5e18 }));
-        sets.push(set({ x: 3e18 + 1, y: 8e18, expected: 5.5e18 }));
-        sets.push(set({ x: 99e18, y: 200e18, expected: 149.5e18 }));
-        sets.push(set({ x: 1e24 + 1, y: 1e25 + 1e18, expected: 5.5e24 + 0.5e18 }));
-        sets.push(
-            set({
-                x: MAX_SD59x18,
-                y: MAX_WHOLE_SD59x18,
-                expected: 57896044618658097711785492504343953926634992332820282019728_396001978282409983
-            })
+    function test_Avg_OneOperandEvenTheOtherOdd() external pure {
+        assertEq(avg(sd(1), sd(2)), 1);
+        assertEq(avg(sd(1e18 + 1), sd(2e18)), 1.5e18);
+        assertEq(avg(sd(3e18 + 1), sd(8e18)), 5.5e18);
+        assertEq(avg(sd(99e18 + 1), sd(200e18)), 149.5e18);
+        assertEq(avg(sd(1e24 + 1), sd(1e25 + 1e18)), 5.5e24 + 0.5e18);
+        assertEq(
+            avg(MAX_SD59x18, MAX_WHOLE_SD59x18), 57896044618658097711785492504343953926634992332820282019728_396001978282409983
         );
-        return sets;
-    }
-
-    function test_Avg_OneOperandEvenTheOtherOdd() external parameterizedTest(oneOperandEvenTheOtherOddSets()) {
-        SD59x18 actual = avg(s.x, s.y);
-        assertEq(actual, s.expected, "SD59x18 avg");
     }
 }

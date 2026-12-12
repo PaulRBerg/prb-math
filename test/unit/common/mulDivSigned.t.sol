@@ -78,11 +78,17 @@ contract Common_MulDivSigned_Unit_Test is Base_Test {
         assertEq(mulDivSigned(-MAX_INT256, -MAX_INT256, 1 - MAX_INT256), MIN_INT256);
     }
 
-    function test_RevertWhen_MulDivSigned_InputMin() external {
+    function test_RevertWhen_MulDivSigned_MinX() external {
         vm.expectRevert(PRBMath_MulDivSigned_InputTooSmall.selector);
         mulDivSigned(MIN_INT256, 1, 1);
+    }
+
+    function test_RevertWhen_MulDivSigned_MinY() external {
         vm.expectRevert(PRBMath_MulDivSigned_InputTooSmall.selector);
         mulDivSigned(1, MIN_INT256, 1);
+    }
+
+    function test_RevertWhen_MulDivSigned_MinDenominator() external {
         vm.expectRevert(PRBMath_MulDivSigned_InputTooSmall.selector);
         mulDivSigned(1, 1, MIN_INT256);
     }
@@ -112,26 +118,52 @@ contract Common_MulDivSigned_Unit_Test is Base_Test {
         mulDivSigned(HALF_MIN, 4, 0);
     }
 
-    function test_RevertWhen_MulDivSigned_ResultMaxPlusOne() external {
+    function test_RevertWhen_MulDivSigned_ResultMaxPlusOne_AllPositive() external {
         expectOverflow(-HALF_MIN, 2, 1);
+    }
+
+    function test_RevertWhen_MulDivSigned_ResultMaxPlusOne_NegativeXY() external {
         expectOverflow(HALF_MIN, -2, 1);
+    }
+
+    function test_RevertWhen_MulDivSigned_ResultMaxPlusOne_NegativeXAndDenominator() external {
         expectOverflow(HALF_MIN, 2, -1);
+    }
+
+    function test_RevertWhen_MulDivSigned_ResultMaxPlusOne_NegativeYAndDenominator() external {
         expectOverflow(-HALF_MIN, -2, -1);
     }
 
-    function test_RevertWhen_MulDivSigned_ResultMaxPlusOneWith512BitProduct() external {
+    function test_RevertWhen_MulDivSigned_ResultMaxPlusOneWith512BitProduct_AllPositive() external {
         expectOverflow(-HALF_MIN, 4, 2);
+    }
+
+    function test_RevertWhen_MulDivSigned_ResultMaxPlusOneWith512BitProduct_NegativeXY() external {
         expectOverflow(HALF_MIN, -4, 2);
+    }
+
+    function test_RevertWhen_MulDivSigned_ResultMaxPlusOneWith512BitProduct_NegativeXAndDenominator() external {
         expectOverflow(HALF_MIN, 4, -2);
+    }
+
+    function test_RevertWhen_MulDivSigned_ResultMaxPlusOneWith512BitProduct_NegativeYAndDenominator() external {
         expectOverflow(-HALF_MIN, -4, -2);
     }
 
-    function test_RevertWhen_MulDivSigned_ResultMinMinusOne() external {
-        int256 x = MAX_INT256 / 3 + 1;
-        expectOverflow(-x, 3, 1);
-        expectOverflow(x, -3, 1);
-        expectOverflow(x, 3, -1);
-        expectOverflow(-x, -3, -1);
+    function test_RevertWhen_MulDivSigned_ResultMinMinusOne_NegativeX() external {
+        expectOverflow(-(MAX_INT256 / 3 + 1), 3, 1);
+    }
+
+    function test_RevertWhen_MulDivSigned_ResultMinMinusOne_NegativeY() external {
+        expectOverflow(MAX_INT256 / 3 + 1, -3, 1);
+    }
+
+    function test_RevertWhen_MulDivSigned_ResultMinMinusOne_NegativeDenominator() external {
+        expectOverflow(MAX_INT256 / 3 + 1, 3, -1);
+    }
+
+    function test_RevertWhen_MulDivSigned_ResultMinMinusOne_AllNegative() external {
+        expectOverflow(-(MAX_INT256 / 3 + 1), -3, -1);
     }
 
     function test_RevertWhen_MulDivSigned_ResultOverflowUint256() external {

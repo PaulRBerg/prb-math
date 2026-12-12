@@ -15,28 +15,36 @@ contract Div_Unit_Test is SD59x18_Unit_Test {
     function test_Div_ResultMinSD59x18() external pure {
         SD59x18 x = sd(MIN_INT256 / 2);
         SD59x18 y = sd(0.5e18);
-        assertEq(div(x, y), MIN_SD59x18);
-        assertEq(x / y, MIN_SD59x18);
-        assertEq(div(-x, -y), MIN_SD59x18);
-        assertEq(-x / -y, MIN_SD59x18);
+        assertDiv(x, y, MIN_SD59x18);
+        assertDiv(-x, -y, MIN_SD59x18);
     }
 
-    function test_RevertWhen_Div_ResultMaxPlusOne() external {
+    function test_RevertWhen_Div_ResultMaxPlusOne_Function() external {
         SD59x18 x = sd(-(MIN_INT256 / 2));
         SD59x18 y = sd(0.5e18);
         vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Div_Overflow.selector, x, y));
         div(x, y);
-        vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Div_Overflow.selector, -x, -y));
-        -x / -y;
     }
 
-    function test_RevertWhen_Div_ResultBelowMin() external {
+    function test_RevertWhen_Div_ResultMaxPlusOne_Operator() external {
+        SD59x18 x = sd(MIN_INT256 / 2);
+        SD59x18 y = sd(-0.5e18);
+        vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Div_Overflow.selector, x, y));
+        x / y;
+    }
+
+    function test_RevertWhen_Div_ResultBelowMin_Function() external {
         SD59x18 x = sd(MIN_INT256 / 2 - 1);
         SD59x18 y = sd(0.5e18);
         vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Div_Overflow.selector, x, y));
         div(x, y);
-        vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Div_Overflow.selector, -x, -y));
-        -x / -y;
+    }
+
+    function test_RevertWhen_Div_ResultBelowMin_Operator() external {
+        SD59x18 x = sd(-(MIN_INT256 / 2 - 1));
+        SD59x18 y = sd(-0.5e18);
+        vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Div_Overflow.selector, x, y));
+        x / y;
     }
 
     function test_RevertWhen_DenominatorZero_Function() external {
@@ -83,210 +91,130 @@ contract Div_Unit_Test is SD59x18_Unit_Test {
         MIN_SD59x18 / ZERO;
     }
 
-    modifier whenDenominatorNotZero() {
-        _;
-    }
-
-    function test_RevertWhen_DenominatorMinSD59x18_Function() external whenDenominatorNotZero {
+    function test_RevertWhen_DenominatorMinSD59x18_Function() external {
         SD59x18 x = sd(1e18);
         SD59x18 y = MIN_SD59x18;
         vm.expectRevert(PRBMath_SD59x18_Div_InputTooSmall.selector);
         div(x, y);
     }
 
-    function test_RevertWhen_DenominatorMinSD59x18_Operator() external whenDenominatorNotZero {
+    function test_RevertWhen_DenominatorMinSD59x18_Operator() external {
         SD59x18 x = sd(1e18);
         SD59x18 y = MIN_SD59x18;
         vm.expectRevert(PRBMath_SD59x18_Div_InputTooSmall.selector);
         x / y;
     }
 
-    modifier whenDenominatorNotMinSD59x18() {
-        _;
+    function test_Div_NumeratorZero() external pure {
+        assertDiv(sd(0), NEGATIVE_PI, sd(0));
+        assertDiv(sd(0), sd(-1e24), sd(0));
+        assertDiv(sd(0), sd(-1e18), sd(0));
+        assertDiv(sd(0), sd(-1), sd(0));
+        assertDiv(sd(0), sd(1), sd(0));
+        assertDiv(sd(0), sd(1e18), sd(0));
+        assertDiv(sd(0), PI, sd(0));
+        assertDiv(sd(0), sd(1e24), sd(0));
     }
 
-    function numeratorZeroSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: 0, y: NEGATIVE_PI, expected: 0 }));
-        sets.push(set({ x: 0, y: -1e24, expected: 0 }));
-        sets.push(set({ x: 0, y: -1e18, expected: 0 }));
-        sets.push(set({ x: 0, y: -0.000000000000000001e18, expected: 0 }));
-        sets.push(set({ x: 0, y: 0.000000000000000001e18, expected: 0 }));
-        sets.push(set({ x: 0, y: 1e18, expected: 0 }));
-        sets.push(set({ x: 0, y: PI, expected: 0 }));
-        sets.push(set({ x: 0, y: 1e24, expected: 0 }));
-        return sets;
-    }
-
-    function test_Div_NumeratorZero()
-        external
-        parameterizedTest(numeratorZeroSets())
-        whenDenominatorNotZero
-        whenDenominatorNotMinSD59x18
-    {
-        assertEq(div(s.x, s.y), s.expected, "SD59x18 div");
-        assertEq(s.x / s.y, s.expected, "SD59x18 /");
-    }
-
-    modifier whenNumeratorNotZero() {
-        _;
-    }
-
-    function test_RevertWhen_NumeratorMinSD59x18_Function()
-        external
-        whenDenominatorNotZero
-        whenDenominatorNotMinSD59x18
-        whenNumeratorNotZero
-    {
+    function test_RevertWhen_NumeratorMinSD59x18_Function() external {
         SD59x18 x = MIN_SD59x18;
-        SD59x18 y = sd(0.000000000000000001e18);
+        SD59x18 y = sd(1);
         vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Div_InputTooSmall.selector));
         div(x, y);
     }
 
-    function test_RevertWhen_NumeratorMinSD59x18_Operator()
-        external
-        whenDenominatorNotZero
-        whenDenominatorNotMinSD59x18
-        whenNumeratorNotZero
-    {
+    function test_RevertWhen_NumeratorMinSD59x18_Operator() external {
         SD59x18 x = MIN_SD59x18;
-        SD59x18 y = sd(0.000000000000000001e18);
+        SD59x18 y = sd(1);
         vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Div_InputTooSmall.selector));
         x / y;
     }
 
-    modifier whenNumeratorNotMinSD59x18() {
-        _;
-    }
-
-    function test_RevertWhen_ResultOverflowSD59x18_Function()
-        external
-        whenDenominatorNotZero
-        whenDenominatorNotMinSD59x18
-        whenNumeratorNotZero
-        whenNumeratorNotMinSD59x18
-    {
+    function test_RevertWhen_ResultOverflowSD59x18_Function() external {
         SD59x18 x = MIN_SCALED_SD59x18 - sd(1);
-        SD59x18 y = sd(0.000000000000000001e18);
+        SD59x18 y = sd(1);
         vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Div_Overflow.selector, x, y));
         div(x, y);
     }
 
-    function test_RevertWhen_ResultOverflowSD59x18_Operator()
-        external
-        whenDenominatorNotZero
-        whenDenominatorNotMinSD59x18
-        whenNumeratorNotZero
-        whenNumeratorNotMinSD59x18
-    {
+    function test_RevertWhen_ResultOverflowSD59x18_Operator() external {
         SD59x18 x = MIN_SCALED_SD59x18 - sd(1);
-        SD59x18 y = sd(0.000000000000000001e18);
+        SD59x18 y = sd(1);
         vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Div_Overflow.selector, x, y));
         x / y;
     }
 
-    modifier whenResultDoesNotOverflowSD59x18() {
-        _;
+    function test_Div_NumeratorDenominatorSameSign() external pure {
+        assertDiv(MIN_SCALED_SD59x18, sd(-1), MAX_WHOLE_SD59x18);
+        assertDiv(sd(-1e24), sd(-1e18), sd(1e24));
+        assertDiv(sd(-2503e18), sd(-918882.11e18), sd(0.002723962054283546e18));
+        assertDiv(sd(-772.05e18), sd(-199.98e18), sd(3_860636063606360636));
+        assertDiv(sd(-100.135e18), sd(-100.134e18), sd(1_000009986617931971));
+        assertDiv(sd(-22e18), sd(-7e18), sd(3_142857142857142857));
+        assertDiv(sd(-4e18), sd(-2e18), sd(2e18));
+        assertDiv(sd(-2e18), sd(-5e18), sd(0.4e18));
+        assertDiv(sd(-2e18), sd(-2e18), sd(1e18));
+        assertDiv(sd(-0.1e18), sd(-0.01e18), sd(1e19));
+        assertDiv(sd(-0.05e18), sd(-0.02e18), sd(2.5e18));
+        assertDiv(sd(-1e13), sd(-0.00002e18), sd(0.5e18));
+        assertDiv(sd(-1e13), sd(-1e13), sd(1e18));
+        assertDiv(sd(-1), sd(-1e18), sd(1));
+        assertDiv(sd(-1), sd(-1e18 - 1), sd(0));
+        assertDiv(sd(-1), MIN_SD59x18 + sd(1), sd(0));
+        assertDiv(sd(1), MAX_SD59x18, sd(0));
+        assertDiv(sd(1), sd(1e18 + 1), sd(0));
+        assertDiv(sd(1), sd(1e18), sd(1));
+        assertDiv(sd(1e13), sd(1e13), sd(1e18));
+        assertDiv(sd(1e13), sd(0.00002e18), sd(0.5e18));
+        assertDiv(sd(0.05e18), sd(0.02e18), sd(2.5e18));
+        assertDiv(sd(0.1e18), sd(0.01e18), sd(10e18));
+        assertDiv(sd(2e18), sd(2e18), sd(1e18));
+        assertDiv(sd(2e18), sd(5e18), sd(0.4e18));
+        assertDiv(sd(4e18), sd(2e18), sd(2e18));
+        assertDiv(sd(22e18), sd(7e18), sd(3_142857142857142857));
+        assertDiv(sd(100.135e18), sd(100.134e18), sd(1_000009986617931971));
+        assertDiv(sd(772.05e18), sd(199.98e18), sd(3_860636063606360636));
+        assertDiv(sd(2503e18), sd(918882.11e18), sd(0.002723962054283546e18));
+        assertDiv(sd(1e24), sd(1e18), sd(1e24));
+        assertDiv(MAX_SCALED_SD59x18, sd(1), MAX_WHOLE_SD59x18);
     }
 
-    function numeratorDenominatorSameSignSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: MIN_SCALED_SD59x18, y: -0.000000000000000001e18, expected: MAX_WHOLE_SD59x18 }));
-        sets.push(set({ x: -1e24, y: -1e18, expected: 1e24 }));
-        sets.push(set({ x: -2503e18, y: -918882.11e18, expected: 0.002723962054283546e18 }));
-        sets.push(set({ x: -772.05e18, y: -199.98e18, expected: 3_860636063606360636 }));
-        sets.push(set({ x: -100.135e18, y: -100.134e18, expected: 1_000009986617931971 }));
-        sets.push(set({ x: -22e18, y: -7e18, expected: 3_142857142857142857 }));
-        sets.push(set({ x: -4e18, y: -2e18, expected: 2e18 }));
-        sets.push(set({ x: -2e18, y: -5e18, expected: 0.4e18 }));
-        sets.push(set({ x: -2e18, y: -2e18, expected: 1e18 }));
-        sets.push(set({ x: -0.1e18, y: -0.01e18, expected: 1e19 }));
-        sets.push(set({ x: -0.05e18, y: -0.02e18, expected: 2.5e18 }));
-        sets.push(set({ x: -1e13, y: -0.00002e18, expected: 0.5e18 }));
-        sets.push(set({ x: -1e13, y: -1e13, expected: 1e18 }));
-        sets.push(set({ x: -0.000000000000000001e18, y: -1e18, expected: 0.000000000000000001e18 }));
-        sets.push(set({ x: -0.000000000000000001e18, y: -1.000000000000000001e18, expected: 0 }));
-        sets.push(set({ x: -0.000000000000000001e18, y: MIN_SD59x18 + sd(1), expected: 0 }));
-        sets.push(set({ x: 0.000000000000000001e18, y: MAX_SD59x18, expected: 0 }));
-        sets.push(set({ x: 0.000000000000000001e18, y: 1.000000000000000001e18, expected: 0 }));
-        sets.push(set({ x: 0.000000000000000001e18, y: 1e18, expected: 0.000000000000000001e18 }));
-        sets.push(set({ x: 1e13, y: 1e13, expected: 1e18 }));
-        sets.push(set({ x: 1e13, y: 0.00002e18, expected: 0.5e18 }));
-        sets.push(set({ x: 0.05e18, y: 0.02e18, expected: 2.5e18 }));
-        sets.push(set({ x: 0.1e18, y: 0.01e18, expected: 10e18 }));
-        sets.push(set({ x: 2e18, y: 2e18, expected: 1e18 }));
-        sets.push(set({ x: 2e18, y: 5e18, expected: 0.4e18 }));
-        sets.push(set({ x: 4e18, y: 2e18, expected: 2e18 }));
-        sets.push(set({ x: 22e18, y: 7e18, expected: 3_142857142857142857 }));
-        sets.push(set({ x: 100.135e18, y: 100.134e18, expected: 1_000009986617931971 }));
-        sets.push(set({ x: 772.05e18, y: 199.98e18, expected: 3_860636063606360636 }));
-        sets.push(set({ x: 2503e18, y: 918882.11e18, expected: 0.002723962054283546e18 }));
-        sets.push(set({ x: 1e24, y: 1e18, expected: 1e24 }));
-        sets.push(set({ x: MAX_SCALED_SD59x18, y: 0.000000000000000001e18, expected: MAX_WHOLE_SD59x18 }));
-        return sets;
+    function test_Div_NumeratorDenominatorDifferentSign() external pure {
+        assertDiv(MIN_SCALED_SD59x18, sd(1), MIN_WHOLE_SD59x18);
+        assertDiv(sd(-1e24), sd(1e18), sd(-1e24));
+        assertDiv(sd(-2503e18), sd(918882.11e18), sd(-0.002723962054283546e18));
+        assertDiv(sd(-772.05e18), sd(199.98e18), sd(-3_860636063606360636));
+        assertDiv(sd(-100.135e18), sd(100.134e18), sd(-1_000009986617931971));
+        assertDiv(sd(-22e18), sd(7e18), sd(-3_142857142857142857));
+        assertDiv(sd(-4e18), sd(2e18), sd(-2e18));
+        assertDiv(sd(-2e18), sd(5e18), sd(-0.4e18));
+        assertDiv(sd(-2e18), sd(2e18), sd(-1e18));
+        assertDiv(sd(-0.1e18), sd(0.01e18), sd(-1e19));
+        assertDiv(sd(-0.05e18), sd(0.02e18), sd(-2.5e18));
+        assertDiv(sd(-1e13), sd(2e13), sd(-0.5e18));
+        assertDiv(sd(-1e13), sd(1e13), sd(-1e18));
+        assertDiv(sd(-1), sd(1e18), sd(-1));
+        assertDiv(sd(-1), sd(1e18 + 1), sd(0));
+        assertDiv(sd(-1), MAX_SD59x18, sd(0));
+        assertDiv(sd(1), MIN_SD59x18 + sd(1), sd(0));
+        assertDiv(sd(1), sd(-1e18 - 1), sd(0));
+        assertDiv(sd(1), sd(-1e18), sd(-1));
+        assertDiv(sd(1e13), sd(-1e13), sd(-1e18));
+        assertDiv(sd(1e13), sd(-2e13), sd(-0.5e18));
+        assertDiv(sd(0.05e18), sd(-0.02e18), sd(-2.5e18));
+        assertDiv(sd(0.1e18), sd(-0.01e18), sd(-10e18));
+        assertDiv(sd(2e18), sd(-2e18), sd(-1e18));
+        assertDiv(sd(2e18), sd(-5e18), sd(-0.4e18));
+        assertDiv(sd(4e18), sd(-2e18), sd(-2e18));
+        assertDiv(sd(22e18), sd(-7e18), sd(-3_142857142857142857));
+        assertDiv(sd(100.135e18), sd(-100.134e18), sd(-1_000009986617931971));
+        assertDiv(sd(772.05e18), sd(-199.98e18), sd(-3_860636063606360636));
+        assertDiv(sd(2503e18), sd(-918882.11e18), sd(-0.002723962054283546e18));
+        assertDiv(sd(1e24), sd(-1e18), sd(-1e24));
     }
 
-    function test_Div_NumeratorDenominatorSameSign()
-        external
-        parameterizedTest(numeratorDenominatorSameSignSets())
-        whenDenominatorNotZero
-        whenDenominatorNotMinSD59x18
-        whenNumeratorNotZero
-        whenNumeratorNotMinSD59x18
-        whenResultDoesNotOverflowSD59x18
-    {
-        assertEq(div(s.x, s.y), s.expected, "SD59x18 div");
-        assertEq(s.x / s.y, s.expected, "SD59x18 /");
-    }
-
-    function numeratorDenominatorDifferentSignSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: MIN_SCALED_SD59x18, y: 0.000000000000000001e18, expected: MIN_WHOLE_SD59x18 }));
-        sets.push(set({ x: -1e24, y: 1e18, expected: -1e24 }));
-        sets.push(set({ x: -2503e18, y: 918882.11e18, expected: -0.002723962054283546e18 }));
-        sets.push(set({ x: -772.05e18, y: 199.98e18, expected: -3_860636063606360636 }));
-        sets.push(set({ x: -100.135e18, y: 100.134e18, expected: -1_000009986617931971 }));
-        sets.push(set({ x: -22e18, y: 7e18, expected: -3_142857142857142857 }));
-        sets.push(set({ x: -4e18, y: 2e18, expected: -2e18 }));
-        sets.push(set({ x: -2e18, y: 5e18, expected: -0.4e18 }));
-        sets.push(set({ x: -2e18, y: 2e18, expected: -1e18 }));
-        sets.push(set({ x: -0.1e18, y: 0.01e18, expected: -1e19 }));
-        sets.push(set({ x: -0.05e18, y: 0.02e18, expected: -2.5e18 }));
-        sets.push(set({ x: -1e13, y: 2e13, expected: -0.5e18 }));
-        sets.push(set({ x: -1e13, y: 1e13, expected: -1e18 }));
-        sets.push(set({ x: -0.000000000000000001e18, y: 1e18, expected: -0.000000000000000001e18 }));
-        sets.push(set({ x: -0.000000000000000001e18, y: 1.000000000000000001e18, expected: 0 }));
-        sets.push(set({ x: -0.000000000000000001e18, y: MAX_SD59x18, expected: 0 }));
-        sets.push(set({ x: 0.000000000000000001e18, y: MIN_SD59x18 + sd(1), expected: 0 }));
-        sets.push(set({ x: 0.000000000000000001e18, y: -1.000000000000000001e18, expected: 0 }));
-        sets.push(set({ x: 0.000000000000000001e18, y: -1e18, expected: -0.000000000000000001e18 }));
-        sets.push(set({ x: 1e13, y: -1e13, expected: -1e18 }));
-        sets.push(set({ x: 1e13, y: -2e13, expected: -0.5e18 }));
-        sets.push(set({ x: 0.05e18, y: -0.02e18, expected: -2.5e18 }));
-        sets.push(set({ x: 0.1e18, y: -0.01e18, expected: -10e18 }));
-        sets.push(set({ x: 2e18, y: -2e18, expected: -1e18 }));
-        sets.push(set({ x: 2e18, y: -5e18, expected: -0.4e18 }));
-        sets.push(set({ x: 4e18, y: -2e18, expected: -2e18 }));
-        sets.push(set({ x: 22e18, y: -7e18, expected: -3_142857142857142857 }));
-        sets.push(set({ x: 100.135e18, y: -100.134e18, expected: -1_000009986617931971 }));
-        sets.push(set({ x: 772.05e18, y: -199.98e18, expected: -3_860636063606360636 }));
-        sets.push(set({ x: 2503e18, y: -918882.11e18, expected: -0.002723962054283546e18 }));
-        sets.push(set({ x: 1e24, y: -1e18, expected: -1e24 }));
-        sets.push(set({ x: MAX_SCALED_SD59x18, y: 0.000000000000000001e18, expected: MAX_WHOLE_SD59x18 }));
-        return sets;
-    }
-
-    function test_Div_NumeratorDenominatorDifferentSign()
-        external
-        parameterizedTest(numeratorDenominatorDifferentSignSets())
-        whenDenominatorNotZero
-        whenDenominatorNotMinSD59x18
-        whenNumeratorNotZero
-        whenNumeratorNotMinSD59x18
-        whenResultDoesNotOverflowSD59x18
-    {
-        assertEq(div(s.x, s.y), s.expected, "SD59x18 div");
-        assertEq(s.x / s.y, s.expected, "SD59x18 /");
+    function assertDiv(SD59x18 x, SD59x18 y, SD59x18 expected) internal pure {
+        assertEq(div(x, y), expected, "div function");
+        assertEq(x / y, expected, "/ operator");
     }
 }

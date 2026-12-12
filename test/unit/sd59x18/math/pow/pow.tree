@@ -14,10 +14,13 @@ pow.t.sol
          ├── when the exponent is the unit number
          │  └── it should return the base
          └── when the exponent is not the unit number
-            ├── when the exponent is negative
-            │  └── it should return the correct value
-            └── when the exponent is positive
-               └── it should return the correct value
+            ├── when the base is negative
+            │  └── it should revert with the logarithm domain error
+            └── when the base is positive
+               ├── when the exponent is negative
+               │  └── it should return the correct value
+               └── when the exponent is positive
+                  └── it should return the correct value
 
 Additional exponent boundary cases
 ├── a base above or below one with an exponent immediately above one
@@ -28,7 +31,5 @@ Additional exponent boundary cases
    └── it should bracket the exact exponent-one result in the correct direction
 
 Negative bases
-├── an exponent of zero or one
-│  └── it should preserve the existing exact early return
-└── a general exponent
-   └── it should preserve the logarithm domain revert
+└── an exponent of zero or one, including with a base of MIN_SD59x18
+   └── it should preserve the exact early return
