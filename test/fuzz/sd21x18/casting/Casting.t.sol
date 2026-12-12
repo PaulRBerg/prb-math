@@ -16,12 +16,9 @@ import { UD60x18 } from "src/ud60x18/ValueType.sol";
 
 import { Base_Test } from "../../../Base.t.sol";
 
-/// @dev Collection of tests for the casting functions available in SD21x18.
 contract Casting_Fuzz_Test is Base_Test {
     function testFuzz_IntoSD59x18(SD21x18 x) external pure {
-        SD59x18 actual = x.intoSD59x18();
-        SD59x18 expected = SD59x18.wrap(int256(x.unwrap()));
-        assertEq(actual, expected, "SD21x18 intoSD59x18");
+        assertEq(x.intoSD59x18(), SD59x18.wrap(int256(SD21x18.unwrap(x))), "SD21x18 intoSD59x18");
     }
 
     function testFuzz_RevertWhen_UnderflowUD60x18(SD21x18 x) external {
@@ -32,9 +29,7 @@ contract Casting_Fuzz_Test is Base_Test {
 
     function testFuzz_IntoUD60x18(SD21x18 x) external pure {
         x = _bound(x, 0, MAX_SD21x18);
-        UD60x18 actual = x.intoUD60x18();
-        UD60x18 expected = UD60x18.wrap(uint128(x.unwrap()));
-        assertEq(actual, expected, "SD21x18 intoUD60x18");
+        assertEq(x.intoUD60x18(), UD60x18.wrap(uint128(SD21x18.unwrap(x))), "SD21x18 intoUD60x18");
     }
 
     function testFuzz_RevertWhen_UnderflowUint128(SD21x18 x) external {
@@ -45,9 +40,7 @@ contract Casting_Fuzz_Test is Base_Test {
 
     function testFuzz_IntoUint128(SD21x18 x) external pure {
         x = _bound(x, 0, MAX_SD21x18);
-        uint128 actual = x.intoUint128();
-        uint128 expected = uint128(x.unwrap());
-        assertEq(actual, expected, "SD21x18 intoUint128");
+        assertEq(x.intoUint128(), uint128(SD21x18.unwrap(x)), "SD21x18 intoUint128");
     }
 
     function testFuzz_RevertWhen_UnderflowUint256(SD21x18 x) external {
@@ -58,9 +51,7 @@ contract Casting_Fuzz_Test is Base_Test {
 
     function testFuzz_IntoUint256(SD21x18 x) external pure {
         x = _bound(x, 0, MAX_SD21x18);
-        uint256 actual = x.intoUint256();
-        uint256 expected = uint128(x.unwrap());
-        assertEq(actual, expected, "SD21x18 intoUint256");
+        assertEq(x.intoUint256(), uint128(SD21x18.unwrap(x)), "SD21x18 intoUint256");
     }
 
     function testFuzz_RevertWhen_OverflowUint40(SD21x18 x) external {
@@ -77,26 +68,18 @@ contract Casting_Fuzz_Test is Base_Test {
 
     function testFuzz_IntoUint40(SD21x18 x) external pure {
         x = _bound(x, 0, int128(uint128(MAX_UINT40)));
-        uint40 actual = x.intoUint40();
-        uint40 expected = uint40(uint128(x.unwrap()));
-        assertEq(actual, expected, "SD21x18 intoUint40");
+        assertEq(x.intoUint40(), uint40(uint128(SD21x18.unwrap(x))), "SD21x18 intoUint40");
     }
 
     function testFuzz_sd21x18(int128 x) external pure {
-        SD21x18 actual = sd21x18(x);
-        SD21x18 expected = SD21x18.wrap(x);
-        assertEq(actual, expected, "SD21x18");
+        assertEq(sd21x18(x), SD21x18.wrap(x), "SD21x18");
     }
 
     function testFuzz_Unwrap(SD21x18 x) external pure {
-        int128 actual = x.unwrap();
-        int128 expected = SD21x18.unwrap(x);
-        assertEq(actual, expected, "SD21x18 unwrap");
+        assertEq(x.unwrap(), SD21x18.unwrap(x), "SD21x18 unwrap");
     }
 
     function testFuzz_Wrap(int128 x) external pure {
-        SD21x18 actual = wrap(x);
-        SD21x18 expected = SD21x18.wrap(x);
-        assertEq(actual, expected, "SD21x18 wrap");
+        assertEq(wrap(x), SD21x18.wrap(x), "SD21x18 wrap");
     }
 }
