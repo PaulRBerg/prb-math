@@ -10,45 +10,21 @@ import { Base_Test } from "../../../../Base.t.sol";
 contract Pow_Fuzz_Test is Base_Test {
     function testFuzz_Pow_BaseZero_ExponentNotZero(UD60x18 y) external pure {
         vm.assume(y != ZERO);
-        UD60x18 x = ZERO;
-        UD60x18 actual = pow(x, y);
-        UD60x18 expected = ZERO;
-        assertEq(actual, expected, "UD60x18 pow");
+        assertEq(pow(ZERO, y), ZERO, "UD60x18 pow with zero base");
     }
 
-    modifier whenBaseNotZero() {
-        _;
+    function testFuzz_Pow_BaseUnit(UD60x18 y) external pure {
+        assertEq(pow(UNIT, y), UNIT, "UD60x18 pow with unit base");
     }
 
-    function testFuzz_Pow_BaseUnit(UD60x18 y) external pure whenBaseNotZero {
-        UD60x18 x = UNIT;
-        UD60x18 actual = pow(x, y);
-        UD60x18 expected = UNIT;
-        assertEq(actual, expected, "UD60x18 pow");
-    }
-
-    modifier whenBaseNotUnit() {
-        _;
-    }
-
-    function testFuzz_Pow_ExponentZero(UD60x18 x) external pure whenBaseNotZero whenBaseNotUnit {
+    function testFuzz_Pow_ExponentZero(UD60x18 x) external pure {
         vm.assume(x != ZERO && x != UNIT);
-        UD60x18 y = ZERO;
-        UD60x18 actual = pow(x, y);
-        UD60x18 expected = UNIT;
-        assertEq(actual, expected, "UD60x18 pow");
+        assertEq(pow(x, ZERO), UNIT, "UD60x18 pow with zero exponent");
     }
 
-    modifier whenExponentNotZero() {
-        _;
-    }
-
-    function testFuzz_Pow_ExponentUnit(UD60x18 x) external pure whenBaseNotZero whenBaseNotUnit whenExponentNotZero {
+    function testFuzz_Pow_ExponentUnit(UD60x18 x) external pure {
         vm.assume(x != ZERO && x != UNIT);
-        UD60x18 y = UNIT;
-        UD60x18 actual = pow(x, y);
-        UD60x18 expected = x;
-        assertEq(actual, expected, "UD60x18 pow");
+        assertEq(pow(x, UNIT), x, "UD60x18 pow with unit exponent");
     }
 
     function testFuzz_Pow_ExponentUnitNeighbors(uint256 raw) external pure {

@@ -20,15 +20,21 @@ contract Div_Fuzz_Test is Base_Test {
 
     function testFuzz_Div_ResultMin(uint8 exponent) external pure {
         (SD59x18 x, SD59x18 y) = boundaryOperands(exponent);
-        assertEq(div(-x, y), MIN_SD59x18, "SD59x18 div");
-        assertEq(div(x, -y), MIN_SD59x18, "SD59x18 div");
+        assertEq(div(-x, y), MIN_SD59x18, "SD59x18 div with negative x");
+        assertEq(div(x, -y), MIN_SD59x18, "SD59x18 div with negative y");
     }
 
     function testFuzz_RevertWhen_Div_ResultMaxPlusOne(uint8 exponent) external {
         (SD59x18 x, SD59x18 y) = boundaryOperands(exponent);
         vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Div_Overflow.selector, x, y));
         div(x, y);
-        vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Div_Overflow.selector, -x, -y));
-        div(-x, -y);
+    }
+
+    function testFuzz_RevertWhen_Div_ResultMaxPlusOne_NegativeOperands(uint8 exponent) external {
+        (SD59x18 x, SD59x18 y) = boundaryOperands(exponent);
+        x = -x;
+        y = -y;
+        vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Div_Overflow.selector, x, y));
+        div(x, y);
     }
 }

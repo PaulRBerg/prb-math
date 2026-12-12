@@ -8,9 +8,16 @@ import { Base_Test } from "../../Base.t.sol";
 contract Common_MulDivSigned_Fuzz_Test is Base_Test {
     function testFuzz_MulDivSigned_MatchesNativeArithmetic(int128 x, int128 y, int256 denominator) external pure {
         vm.assume(denominator != 0 && denominator != MIN_INT256);
-        // Two int128 operands have a product that fits in int256, so native arithmetic is an independent oracle.
         int256 expected = int256(x) * int256(y) / denominator;
-        assertEq(mulDivSigned(x, y, denominator), expected);
+        assertEq(mulDivSigned(x, y, denominator), expected, "native signed division");
+    }
+
+    function testFuzz_MulDivSigned_RoundsTowardZero(int128 x, int128 y, int128 denominator) external pure {
+        vm.assume(denominator != 0);
+        int256 product = int256(x) * int256(y);
+        int256 expected = product / denominator;
+        vm.assume(expected != 0 && product % denominator != 0);
+        assertEq(mulDivSigned(x, y, denominator), expected, "nonzero signed quotient with remainder");
     }
 
     function testFuzz_MulDivSigned_CancelDenominator(int256 x, int256 y) external pure {
