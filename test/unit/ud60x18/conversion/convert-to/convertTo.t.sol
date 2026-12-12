@@ -4,7 +4,6 @@ pragma solidity >=0.8.19 <0.9.0;
 import { MAX_WHOLE_UD60x18 } from "src/ud60x18/Constants.sol";
 import { convert } from "src/ud60x18/Conversions.sol";
 import { PRBMath_UD60x18_Convert_Overflow } from "src/ud60x18/Errors.sol";
-import { UD60x18 } from "src/ud60x18/ValueType.sol";
 
 import { UD60x18_Unit_Test } from "../../UD60x18.t.sol";
 
@@ -15,25 +14,14 @@ contract ConvertTo_Unit_Test is UD60x18_Unit_Test {
         convert(x);
     }
 
-    modifier whenLteMaxPermitted() {
-        _;
-    }
-
-    function convertToSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: 0.000000000000000001e18, expected: 1e18 }));
-        sets.push(set({ x: 0.000000000000000002e18, expected: 2e18 }));
-        sets.push(set({ x: 0.000000000000001729e18, expected: 1729e18 }));
-        sets.push(set({ x: 1e18, expected: 1e36 }));
-        sets.push(set({ x: 5e18, expected: 5e36 }));
-        sets.push(set({ x: 2.7182e38, expected: 2.7182e56 }));
-        sets.push(set({ x: 3.1415e42, expected: 3.1415e60 }));
-        sets.push(set({ x: MAX_SCALED_UD60x18, expected: MAX_WHOLE_UD60x18 }));
-        return sets;
-    }
-
-    function test_ConvertTo() external parameterizedTest(convertToSets()) whenLteMaxPermitted {
-        UD60x18 x = convert(s.x.unwrap());
-        assertEq(x, s.expected, "UD60x18 convertTo");
+    function test_ConvertTo() external pure {
+        assertEq(convert(1), 1e18);
+        assertEq(convert(2), 2e18);
+        assertEq(convert(1729), 1729e18);
+        assertEq(convert(1e18), 1e36);
+        assertEq(convert(5e18), 5e36);
+        assertEq(convert(2.7182e38), 2.7182e56);
+        assertEq(convert(3.1415e42), 3.1415e60);
+        assertEq(convert(MAX_SCALED_UD60x18.unwrap()), MAX_WHOLE_UD60x18);
     }
 }

@@ -3,6 +3,7 @@ pragma solidity >=0.8.19 <0.9.0;
 
 import { stdError } from "forge-std/src/StdError.sol";
 
+import { ud } from "src/ud60x18/Casting.sol";
 import { MAX_UD60x18, MAX_WHOLE_UD60x18, PI, ZERO } from "src/ud60x18/Constants.sol";
 import { inv } from "src/ud60x18/Math.sol";
 import { UD60x18 } from "src/ud60x18/ValueType.sol";
@@ -16,33 +17,22 @@ contract Inv_Unit_Test is UD60x18_Unit_Test {
         inv(x);
     }
 
-    modifier whenNotZero() {
-        _;
-    }
-
-    function invSets() internal returns (Set[] memory) {
-        delete sets;
-        sets.push(set({ x: 0.000000000000000001e18, expected: 1e36 }));
-        sets.push(set({ x: 0.00001e18, expected: 100_000e18 }));
-        sets.push(set({ x: 0.05e18, expected: 20e18 }));
-        sets.push(set({ x: 0.1e18, expected: 10e18 }));
-        sets.push(set({ x: 1e18, expected: 1e18 }));
-        sets.push(set({ x: 2e18, expected: 0.5e18 }));
-        sets.push(set({ x: PI, expected: 0.318309886183790671e18 }));
-        sets.push(set({ x: 4e18, expected: 0.25e18 }));
-        sets.push(set({ x: 22e18, expected: 0.045454545454545454e18 }));
-        sets.push(set({ x: 100.135e18, expected: 0.00998651820042942e18 }));
-        sets.push(set({ x: 772.05e18, expected: 0.001295252898128359e18 }));
-        sets.push(set({ x: 2503e18, expected: 0.000399520575309628e18 }));
-        sets.push(set({ x: 1e36, expected: 0.000000000000000001e18 }));
-        sets.push(set({ x: 1e36 + 1, expected: 0 }));
-        sets.push(set({ x: MAX_WHOLE_UD60x18, expected: 0 }));
-        sets.push(set({ x: MAX_UD60x18, expected: 0 }));
-        return sets;
-    }
-
-    function test_Inv() external parameterizedTest(invSets()) whenNotZero {
-        UD60x18 actual = inv(s.x);
-        assertEq(actual, s.expected, "UD60x18 inv");
+    function test_Inv() external pure {
+        assertEq(inv(ud(1)), 1e36);
+        assertEq(inv(ud(0.00001e18)), 100_000e18);
+        assertEq(inv(ud(0.05e18)), 20e18);
+        assertEq(inv(ud(0.1e18)), 10e18);
+        assertEq(inv(ud(1e18)), 1e18);
+        assertEq(inv(ud(2e18)), 0.5e18);
+        assertEq(inv(PI), 0.318309886183790671e18);
+        assertEq(inv(ud(4e18)), 0.25e18);
+        assertEq(inv(ud(22e18)), 0.045454545454545454e18);
+        assertEq(inv(ud(100.135e18)), 0.00998651820042942e18);
+        assertEq(inv(ud(772.05e18)), 0.001295252898128359e18);
+        assertEq(inv(ud(2503e18)), 0.000399520575309628e18);
+        assertEq(inv(ud(1e36)), 1);
+        assertEq(inv(ud(1e36 + 1)), 0);
+        assertEq(inv(MAX_WHOLE_UD60x18), 0);
+        assertEq(inv(MAX_UD60x18), 0);
     }
 }

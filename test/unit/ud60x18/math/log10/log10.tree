@@ -3,13 +3,13 @@ log10.t.sol
 │  └── it should revert
 └── when x is greater than or equal to the unit number
    ├── when x is a power of ten
-   │  └── it should return the correct value
+   │  └── it should return the exact exponent for every representable power
    └── when x is not a power of ten
       └── it should return the correct value
 
 Additional decimal boundary cases
-├── all representable exact powers and their valid immediate neighbors
-│  └── it should preserve exact values and stay within the neighboring decade bounds
+├── valid immediate neighbors of every representable power of ten
+│  └── it should stay within the neighboring decade bounds
 ├── immediately above ten
 │  └── it should return the exact decade lower bound
 └── the maximum input

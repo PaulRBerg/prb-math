@@ -1,4 +1,4 @@
-div.t.sol
+mul.t.sol
 ├── when one of the operands is zero
 │  └── it should return zero
 └── when neither operand is zero

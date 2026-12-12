@@ -7,7 +7,9 @@ powu.t.sol
 └── when the base is not zero
    ├── when the exponent is zero
    │  └── it should return the unit number
-   └── when the exponent is not zero
+   ├── when the exponent is one
+   │  └── it should return the base
+   └── when the exponent is greater than one
       ├── when the result overflows ud60x18
       │  └── it should revert
       └── when the result does not overflow ud60x18

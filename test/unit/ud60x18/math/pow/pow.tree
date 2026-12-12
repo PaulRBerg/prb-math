@@ -14,13 +14,13 @@ pow.t.sol
          ├── when the exponent is the unit number
          │  └── it should return the base
          └── when the exponent is not the unit number
-            ├── when the base is greater than the maximum permitted
-            │  └── it should revert
-            └── when the base is less than or equal to the maximum permitted
-               ├── when the base is greater than the unit number
-               │  └── it should use the standard formula and return the correct value
-               └── when the base is less than the unit number
-                  └── it should use the equivalent formula and return the correct value
+            ├── when the base is greater than the unit number
+            │  ├── when the computed exp2 input is within range
+            │  │  └── it should return the correct value
+            │  └── when the computed exp2 input reaches 192
+            │     └── it should revert with the exp2 input error
+            └── when the base is less than the unit number
+               └── it should use the reciprocal logarithm and round tiny results to zero
 
 Additional exponent boundary cases
 ├── a base above or below one with an exponent immediately above one
@@ -35,7 +35,5 @@ Reciprocal exponent cases
 │  └── it should return zero, even when the exponent product would overflow
 ├── results around the smallest nonzero unit
 │  └── it should keep the smallest representable value and round down smaller results
-├── a reciprocal logarithm that rounds to zero
-│  └── it should preserve the existing approximation
-└── an above-unit base with a computed exp2 input of 192
-   └── it should revert with the exp2 input error
+└── a reciprocal logarithm that rounds to zero
+   └── it should preserve the existing approximation
