@@ -16,7 +16,7 @@ jobs:
         uses: oven-sh/setup-bun@v2
 
       - name: Install the Node.js dependencies
-        run: bun install
+        run: bun install --frozen-lockfile
 
       - name: Check that PRBMath can be built with multiple Solidity versions
         uses: PaulRBerg/foundry-multibuild@v1

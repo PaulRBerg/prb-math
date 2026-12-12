@@ -29,18 +29,13 @@ jobs:
         uses: oven-sh/setup-bun@v2
 
       - name: Install the Node.js dependencies
-        run: bun install
+        run: bun install --frozen-lockfile
 
       - name: Install Just
         uses: extractions/setup-just@v4
 
       - name: Run the full checks
         run: just full-check
-
-      - name: Add check summary
-        run: | # shell
-          echo "## Check result" >> $GITHUB_STEP_SUMMARY
-          echo "✅ Passed" >> $GITHUB_STEP_SUMMARY
 
   build:
     runs-on: ubuntu-24.04
@@ -52,18 +47,13 @@ jobs:
         uses: oven-sh/setup-bun@v2
 
       - name: Install the Node.js dependencies
-        run: bun install
+        run: bun install --frozen-lockfile
 
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
 
       - name: Build the Solidity code
         run: forge build
-
-      - name: Add build summary
-        run: | # shell
-          echo "## Build result" >> $GITHUB_STEP_SUMMARY
-          echo "✅ Passed" >> $GITHUB_STEP_SUMMARY
 
   test:
     needs: [check, build]
@@ -79,12 +69,7 @@ jobs:
         uses: oven-sh/setup-bun@v2
 
       - name: Install the Node.js dependencies
-        run: bun install
+        run: bun install --frozen-lockfile
 
       - name: Run the tests
         run: forge test --summary
-
-      - name: Add test summary
-        run: | # shell
-          echo "## Tests result" >> $GITHUB_STEP_SUMMARY
-          echo "✅ Passed" >> $GITHUB_STEP_SUMMARY
