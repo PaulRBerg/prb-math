@@ -11,39 +11,22 @@
   <img src="./assets/logo.png" alt="PRBMath Logo" width="250">
 </div>
 
-**Solidity library for advanced fixed-point math** that operates with signed 59.18-decimal fixed-point and unsigned 60.18-decimal fixed-point numbers.
-The name of the number format comes from the integer part having up to 59 digits for signed numbers and 60 digits for unsigned numbers, while the
-fractional part has up to 18 decimals. The numbers are bound by the minimum and the maximum values permitted by the Solidity types int256 and uint256.
-
-- Operates with signed and unsigned denary fixed-point numbers, with 18 trailing decimals
-- Offers advanced math functions like logarithms, exponentials, powers and square roots
-- Provides type safety via user-defined value types
-- Gas efficient, but still user-friendly
-- Ergonomic developer experience thanks to using free functions instead of libraries
-- Bakes in overflow-safe multiplication and division via `mulDiv`
-- Reverts with custom errors instead of reason strings
-- Well-documented with NatSpec comments
-- Built and tested with Foundry
-
-> [!NOTE]
->
-> PRBMath is a fixed-point math library that is at the same time intuitive, efficient and safe.
-> [ABDKMath64x64](https://github.com/abdk-consulting/abdk-libraries-solidity) is fast, but uses binary numbers, which are counter-intuitive.
-> [Solmate](https://github.com/transmissions11/solmate) is fast and intuitive, but lacks type safety.
+PRBMath provides logarithms, exponentials, powers, and square roots for signed `SD59x18` and unsigned `UD60x18` values. Both
+[user-defined value types](https://blog.soliditylang.org/2021/09/27/user-defined-value-types/) store 18 decimal places in an `int256` or `uint256`,
+respectively. The formats allow up to 59 and 60 integer digits within those underlying bounds. PRBMath also provides free functions such as `mulDiv`
+for full-precision multiplication and division.
 
 ## 📦 Install
 
 ### 🟢 Node.js
 
-This is the recommended approach.
-
-Install PRBMath using your favorite package manager, e.g., with Bun:
+Prefer the `@prb/math` package. Install it with Bun.
 
 ```shell
 bun add @prb/math
 ```
 
-Then, if you are using Foundry, you need to add this to your `remappings.txt` file:
+For Foundry, add the following line to `remappings.txt`.
 
 ```text
 @prb/math/=node_modules/@prb/math/
@@ -51,24 +34,13 @@ Then, if you are using Foundry, you need to add this to your `remappings.txt` fi
 
 ### 🔗 Git Submodules
 
-This installation method is not recommended, but it is available for those who prefer it.
-
-First, install the submodule using Forge:
+Forge can install the `release-v4` branch as a Git submodule.
 
 ```shell
 forge install PaulRBerg/prb-math@release-v4
 ```
 
-Your `.gitmodules` file should now contain the following entry:
-
-```toml
-[submodule "lib/prb-math"]
-  branch = "release-v4"
-  path = "lib/prb-math"
-  url = "https://github.com/PaulRBerg/prb-math"
-```
-
-Finally, add this to your `remappings.txt` file:
+Add the following line to `remappings.txt`.
 
 ```text
 @prb/math/=lib/prb-math/
@@ -76,95 +48,42 @@ Finally, add this to your `remappings.txt` file:
 
 ## 🚀 Usage
 
-There are two user-defined value types:
+PRBMath requires Solidity 0.8.19 or later. Use named imports for the types and any free functions you call directly, such as `sd` and `ud`. Named
+imports avoid duplicate symbols from overlapping dependencies and help static analyzers such as Slither resolve the intended definitions.
 
-1. SD59x18 (signed)
-2. UD60x18 (unsigned)
-
-If you don't know what a user-defined value type is, check out this [blog post](https://blog.soliditylang.org/2021/09/27/user-defined-value-types/).
-
-If you don't need negative numbers, there's no point in using the signed flavor `SD59x18`. The unsigned flavor `UD60x18` is more gas efficient.
-
-Note that PRBMath is not a library in the Solidity [sense](https://docs.soliditylang.org/en/v0.8.17/contracts.html#libraries). It's just a collection
-of free functions.
-
-### 📥 Importing
-
-It is recommended that you import PRBMath using specific symbols. Importing full files can result in Solidity complaining about duplicate definitions
-and static analyzers like Slither erroring, especially as repos grow and have more dependencies with overlapping names.
-
-```solidity
-pragma solidity >=0.8.19;
-
-import { SD59x18 } from "@prb/math/src/SD59x18.sol";
-import { UD60x18 } from "@prb/math/src/UD60x18.sol";
-```
-
-Any function that is not available in the types directly has to be imported explicitly. Here's an example for the `sd` and the `ud` functions:
-
-```solidity
-pragma solidity >=0.8.19;
-
-import { SD59x18, sd } from "@prb/math/src/SD59x18.sol";
-import { UD60x18, ud } from "@prb/math/src/UD60x18.sol";
-```
-
-Note that PRBMath can only be used in Solidity v0.8.19 and above.
-
-### ➕ SD59x18
+`sd` and `ud` wrap integers already scaled by `1e18`. For example, `sd(-400e18)` represents −400 and `ud(0.05e18)` represents 0.05.
 
 ```solidity
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity >=0.8.19;
 
 import { SD59x18, sd } from "@prb/math/src/SD59x18.sol";
-
-contract SignedConsumer {
-  /// @notice Calculates 5% of the given signed number.
-  /// @dev Try this with x = 400e18.
-  function signedPercentage(SD59x18 x) external pure returns (SD59x18 result) {
-    SD59x18 fivePercent = sd(0.05e18);
-    result = x.mul(fivePercent);
-  }
-
-  /// @notice Calculates the binary logarithm of the given signed number.
-  /// @dev Try this with x = 128e18.
-  function signedLog2(SD59x18 x) external pure returns (SD59x18 result) {
-    result = x.log2();
-  }
-}
-```
-
-### ➕ UD60x18
-
-```solidity
-// SPDX-License-Identifier: UNLICENSED
-pragma solidity >=0.8.19;
-
 import { UD60x18, ud } from "@prb/math/src/UD60x18.sol";
 
-contract UnsignedConsumer {
-  /// @notice Calculates 5% of the given unsigned number.
-  /// @dev Try this with x = 400e18.
-  function unsignedPercentage(UD60x18 x) external pure returns (UD60x18 result) {
-    UD60x18 fivePercent = ud(0.05e18);
-    result = x.mul(fivePercent);
-  }
+contract MathConsumer {
+    /// @notice Calculates 5% of a signed value, such as sd(-400e18).
+    function signedPercentage(SD59x18 x) external pure returns (SD59x18) {
+        return x.mul(sd(0.05e18));
+    }
 
-  /// @notice Calculates the binary logarithm of the given unsigned number.
-  /// @dev Try this with x = 128e18.
-  function unsignedLog2(UD60x18 x) external pure returns (UD60x18 result) {
-    result = x.log2();
-  }
+    /// @notice Calculates 5% of an unsigned value, such as ud(400e18).
+    function unsignedPercentage(UD60x18 x) external pure returns (UD60x18) {
+        return x * ud(0.05e18);
+    }
+
+    /// @notice Calculates the binary logarithm of an unsigned value, such as ud(128e18).
+    function binaryLogarithm(UD60x18 x) external pure returns (UD60x18) {
+        return x.log2();
+    }
 }
 ```
 
 ## ✨ Features
 
-Because there's significant overlap between the features available in SD59x18 and UD60x18, there is only one table per section. If in doubt, refer to
-the source code, which is well-documented with NatSpec comments.
-
 ### 🔢 Mathematical Functions
+
+Both core types expose the functions below, except `abs` and `sign`, which are available only on `SD59x18`. The NatSpec in
+[`sd59x18/Math.sol`](./src/sd59x18/Math.sol) and [`ud60x18/Math.sol`](./src/ud60x18/Math.sol) documents input bounds and rounding.
 
 | Name    | Operator | Description                                      |
 | ------- | -------- | ------------------------------------------------ |
@@ -183,8 +102,8 @@ the source code, which is well-documented with NatSpec comments.
 | `log2`  | N/A      | Binary logarithm log2(x)                         |
 | `mul`   | `*`      | Fixed-point multiplication                       |
 | `pow`   | N/A      | Power function x^y                               |
-| `powu`  | N/A      | Power function x^y with y simple integer         |
-| `sign`  | N/A      | Sign of the number                               |
+| `powu`  | N/A      | Power function x^y with a `uint256` exponent     |
+| `sign`  | N/A      | Sign as −1, 0, or 1 scaled by `1e18`             |
 | `sqrt`  | N/A      | Square root                                      |
 
 `log10` and `pow` use approximations and do not guarantee correctly rounded results. `log10` returns exact values at powers of ten and bounds other
@@ -193,7 +112,7 @@ preserving ordering with the exact exponent-one result. Adjacent inputs can prod
 
 ### 🔗 Adjacent Value Types
 
-PRBMath provides adjacent value types that serve as abstractions over other vanilla types:
+Use these smaller 18-decimal types to pack fields in storage.
 
 | Value Type | Underlying Type |
 | ---------- | --------------- |
@@ -202,75 +121,62 @@ PRBMath provides adjacent value types that serve as abstractions over other vani
 | `UD2x18`   | uint64          |
 | `UD21x18`  | uint128         |
 
-These are useful if you want to save gas by using a lower bit width integer, e.g., in a struct.
-
-Note that these types don't have any mathematical functionality. To do math with them, you will have to unwrap them into a simple integer and then
-cast to the core types `SD59x18` and `UD60x18`.
+Their ranges are the underlying integer bounds divided by `1e18`. For arithmetic, call `x.intoSD59x18()` or `x.intoUD60x18()` directly. Both casts
+preserve all 18 decimals. All four smaller types fit in `SD59x18`. Casting a negative signed value to `UD60x18` reverts. When casting back to a
+smaller type, the value must fit its underlying range.
 
 ### 🔄 Casting Functions
 
-All PRBMath types have casting functions to and from all other types, including a few basic types like `uint128` and `uint40`.
+Casts preserve the raw scaled integer. For example, `ud(1.5e18).intoUint256()` returns `1.5e18`. All six types provide `unwrap()` and casts to
+`uint40`, `uint128`, and `uint256` via `intoUint40`, `intoUint128`, and `intoUint256`. Casts revert when the raw value is outside the destination
+type's range.
 
-| Name          | Description               |
-| ------------- | ------------------------- |
-| `intoInt256`  | Casts a number to int256  |
-| `intoSD1x18`  | Casts a number to SD1x18  |
-| `intoSD21x18` | Casts a number to SD21x18 |
-| `intoSD59x18` | Casts a number to SD59x18 |
-| `intoUD2x18`  | Casts a number to UD2x18  |
-| `intoUD21x18` | Casts a number to UD21x18 |
-| `intoUD60x18` | Casts a number to UD60x18 |
-| `intoUint256` | Casts a number to uint256 |
-| `intoUint128` | Casts a number to uint128 |
-| `intoUint40`  | Casts a number to uint40  |
-| `sd1x18`      | Alias for `SD1x18.wrap`   |
-| `sd21x18`     | Alias for `SD21x18.wrap`  |
-| `sd59x18`     | Alias for `SD59x18.wrap`  |
-| `ud2x18`      | Alias for `UD2x18.wrap`   |
-| `ud21x18`     | Alias for `UD21x18.wrap`  |
-| `ud60x18`     | Alias for `UD60x18.wrap`  |
+| Receiver                                 | Additional Cast Methods                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------------------------- |
+| `SD1x18`, `SD21x18`, `UD2x18`, `UD21x18` | `intoSD59x18`, `intoUD60x18`                                                          |
+| `SD59x18`                                | `intoInt256`, `intoSD1x18`, `intoSD21x18`, `intoUD2x18`, `intoUD21x18`, `intoUD60x18` |
+| `UD60x18`                                | `intoSD1x18`, `intoSD21x18`, `intoSD59x18`, `intoUD2x18`, `intoUD21x18`               |
+
+Use `sd1x18`, `sd21x18`, `sd59x18` (or `sd`), `ud2x18`, `ud21x18`, and `ud60x18` (or `ud`) as aliases for the corresponding type's `wrap`. PRBMath
+also provides [casts from `uint40`, `uint128`, and `uint256`](./src/casting).
 
 ### ⚡ Conversion Functions
 
-The difference between "conversion" and "casting" is that conversion functions multiply or divide the inputs, whereas casting functions simply cast
-them.
-
-| Name               | Description                                                           |
-| ------------------ | --------------------------------------------------------------------- |
-| `convert(SD59x18)` | Converts an SD59x18 number to a simple integer by dividing it by 1e18 |
-| `convert(UD60x18)` | Converts a UD60x18 number to a simple integer by dividing it by 1e18  |
-| `convert(int256)`  | Converts a simple integer to SD59x18 by multiplying it by 1e18        |
-| `convert(uint256)` | Converts a simple integer to UD60x18 type by multiplying it by 1e18   |
+`convert` supports `int256` ↔ `SD59x18` and `uint256` ↔ `UD60x18`. Import it from the entry point for the fixed-point type. From integer to
+fixed-point, it multiplies by `1e18` and reverts if the scaled value is out of range. From fixed-point to integer, it divides by `1e18` and truncates
+toward zero. For example, `convert(sd(-1.5e18))` returns `-1`.
 
 ### 🛠️ Helper Functions
 
-In addition to offering mathematical, casting, and conversion functions, PRBMath provides numerous helper functions for user-defined value types:
+The helpers apply to both core types except where the table specifies `SD59x18`. Bitwise operations and shifts act on the underlying scaled integers.
 
-| Name           | Operator | Description               |
-| -------------- | -------- | ------------------------- |
-| `add`          | `+`      | Checked addition          |
-| `and`          | `&`      | Bitwise AND               |
-| `eq`           | `==`     | Equality                  |
-| `gt`           | `>`      | Greater than operator     |
-| `gte`          | `>=`     | Greater than or equal to  |
-| `isZero`       | N/A      | Check if a number is zero |
-| `lshift`       | N/A      | Bitwise left shift        |
-| `lt`           | `<`      | Less than                 |
-| `lte`          | `<=`     | Less than or equal to     |
-| `mod`          | `%`      | Modulo                    |
-| `neq`          | `!=`     | Not equal operator        |
-| `not`          | `~`      | Bitwise NOT               |
-| `or`           | `\|`     | Bitwise OR                |
-| `rshift`       | N/A      | Bitwise right shift       |
-| `sub`          | `-`      | Checked subtraction       |
-| `unary`        | `-`      | Checked unary             |
-| `uncheckedAdd` | N/A      | Unchecked addition        |
-| `uncheckedSub` | N/A      | Unchecked subtraction     |
-| `xor`          | `^`      | Exclusive or (XOR)        |
+| Name             | Operator | Description                                            |
+| ---------------- | -------- | ------------------------------------------------------ |
+| `add`            | `+`      | Checked addition                                       |
+| `and`            | N/A      | Bitwise AND with a mask of the underlying integer type |
+| `and2`           | `&`      | Bitwise AND with another value of the same type        |
+| `eq`             | `==`     | Equality                                               |
+| `gt`             | `>`      | Greater than operator                                  |
+| `gte`            | `>=`     | Greater than or equal to                               |
+| `isZero`         | N/A      | Check if a number is zero                              |
+| `lshift`         | N/A      | Bitwise left shift                                     |
+| `lt`             | `<`      | Less than                                              |
+| `lte`            | `<=`     | Less than or equal to                                  |
+| `mod`            | `%`      | Modulo                                                 |
+| `neq`            | `!=`     | Not equal operator                                     |
+| `not`            | `~`      | Bitwise NOT                                            |
+| `or`             | `\|`     | Bitwise OR                                             |
+| `rshift`         | N/A      | Bitwise right shift                                    |
+| `sub`            | `-`      | Checked subtraction                                    |
+| `unary`          | `-`      | Checked negation of `SD59x18` via the operator         |
+| `uncheckedAdd`   | N/A      | Unchecked addition                                     |
+| `uncheckedSub`   | N/A      | Unchecked subtraction                                  |
+| `uncheckedUnary` | N/A      | Unchecked negation of `SD59x18`                        |
+| `xor`            | `^`      | Exclusive or (XOR)                                     |
 
-These helpers are designed to streamline basic operations such as addition and equality checks, eliminating the need to constantly unwrap and re-wrap
-variables. However, it is important to be aware that utilizing these functions may result in increased gas costs compared to unwrapping and directly
-using the vanilla types.
+`and2` and `unary` are the free functions backing the operators. Use `x.and(mask)` for a raw integer mask, `x & y` for two values of the same
+fixed-point type, and `-x` for checked signed negation. The checked operator reverts for the minimum `SD59x18` value, while `x.uncheckedUnary()`
+wraps.
 
 ```solidity
 // SPDX-License-Identifier: UNLICENSED
@@ -279,21 +185,20 @@ pragma solidity >=0.8.19;
 import { UD60x18, ud } from "@prb/math/src/UD60x18.sol";
 
 function addRshiftEq() pure returns (bool result) {
-  UD60x18 x = ud(1e18);
-  UD60x18 y = ud(3e18);
-  y = y.add(x); // also: y = y + x
-  y = y.rshift(2);
-  result = x.eq(y); // also: y == x
+    UD60x18 x = ud(1e18);
+    UD60x18 y = ud(3e18);
+    y = (y + x).rshift(2);
+    result = x == y;
 }
-
 ```
 
 ### ✅ Assertions
 
-PRBMath comes with typed assertions that you can use for writing Foundry tests, based on [forge-std](https://github.com/foundry-rs/forge-std). This is
-useful if, for example, you would like to assert that two UD60x18 numbers are equal.
+The package includes typed Foundry assertions under `test/utils`. Install [forge-std](https://github.com/foundry-rs/forge-std) in the consumer project
+and ensure `forge-std/` resolves to its package root.
 
 ```solidity
+// SPDX-License-Identifier: UNLICENSED
 pragma solidity >=0.8.19;
 
 import { UD60x18, ud } from "@prb/math/src/UD60x18.sol";
@@ -301,30 +206,21 @@ import { PRBMathAssertions } from "@prb/math/test/utils/Assertions.sol";
 import { Test } from "forge-std/src/Test.sol";
 
 contract MyTest is Test, PRBMathAssertions {
-  function testAdd() external pure {
-    UD60x18 x = ud(1e18);
-    UD60x18 y = ud(2e18);
-    UD60x18 z = ud(3e18);
-    assertEq(x.add(y), z);
-  }
+    function testAdd() external pure {
+        assertEq(ud(1e18).add(ud(2e18)), ud(3e18));
+    }
 }
 ```
 
-## ⚡ Gas Efficiency
+## ⚡ Historical Gas Estimates
 
-PRBMath is faster than ABDKMath for `abs`, `exp`, `exp2`, `gm`, `inv`, `ln`, `log2`, but it is slower than ABDKMath for `avg`, `div`, `mul`, `powu`
-and `sqrt`.
-
-The main reason why PRBMath lags behind ABDKMath's `mul` and `div` functions is that it operates with 256-bit word sizes, and so it has to account for
-possible intermediary overflow. ABDKMath, on the other hand, operates with 128-bit word sizes.
-
-**Note**: I did not find a good way to automatically generate gas reports for PRBMath. See the
-[#134](https://github.com/PaulRBerg/prb-math/discussions/134) discussion for more details about this issue.
+These estimates describe the releases listed below. See [discussion #134](https://github.com/PaulRBerg/prb-math/discussions/134) for context on
+generating gas reports for PRBMath.
 
 ### PRBMath
 
-Gas estimations based on the [v2.0.1](https://github.com/PaulRBerg/prb-math/releases/tag/v2.0.1) and the
-[v3.0.0](https://github.com/PaulRBerg/prb-math/releases/tag/v3.0.0) releases.
+Estimates based on the [v2.0.1 release](https://github.com/PaulRBerg/prb-math/releases/tag/v2.0.1) (2021) and the
+[v3.0.0 release](https://github.com/PaulRBerg/prb-math/releases/tag/v3.0.0) (2022).
 
 | SD59x18 | Min | Max   | Avg  |     | UD60x18 | Min  | Max   | Avg  |
 | ------- | --- | ----- | ---- | --- | ------- | ---- | ----- | ---- |
@@ -348,7 +244,8 @@ Gas estimations based on the [v2.0.1](https://github.com/PaulRBerg/prb-math/rele
 
 ### ABDKMath64x64
 
-Gas estimations based on the v3.0 release of ABDKMath. See my [abdk-gas-estimations](https://github.com/PaulRBerg/abdk-gas-estimations) repo.
+Estimates for the [ABDKMath64x64](https://github.com/abdk-consulting/abdk-libraries-solidity) v3.0 release, from
+[`abdk-gas-estimations`](https://github.com/PaulRBerg/abdk-gas-estimations).
 
 | Method | Min  | Max  | Avg  |
 | ------ | ---- | ---- | ---- |
@@ -367,59 +264,23 @@ Gas estimations based on the v3.0 release of ABDKMath. See my [abdk-gas-estimati
 
 ## 🤝 Contributing
 
-Feel free to dive in! [Open](https://github.com/PaulRBerg/prb-math/issues/new) an issue,
-[start](https://github.com/PaulRBerg/prb-math/discussions/new) a discussion or submit a PR.
+Open an [issue](https://github.com/PaulRBerg/prb-math/issues/new), start a [discussion](https://github.com/PaulRBerg/prb-math/discussions/new), or
+submit a pull request. See [AGENTS.md](./AGENTS.md) for development commands and conventions.
 
-For repository conventions and common commands, see [AGENTS.md](./AGENTS.md).
-
-### 📋 Pre Requisites
-
-You will need the following software on your machine:
-
-- [Git](https://git-scm.com/downloads)
-- [Foundry](https://github.com/foundry-rs/foundry)
-- [Node.Js](https://nodejs.org/en/download/)
-- [Bun](https://bun.sh)
-- [Just](https://github.com/casey/just), the command runner used by the repository's build, test, and formatting recipes
-
-In addition, familiarity with [Solidity](https://soliditylang.org/) is requisite.
-
-### ⚙️ Set Up
-
-Clone this repository:
-
-```sh
-$ git clone git@github.com:PaulRBerg/prb-math.git
-```
-
-Then, inside the project's directory, run this to install the Node.js dependencies:
-
-```sh
-$ bun install
-```
-
-Now you can start making changes.
-
-### 🎨 Syntax Highlighting
-
-You will need the following VSCode extensions:
-
-- [hardhat-solidity](https://marketplace.visualstudio.com/items?itemName=NomicFoundation.hardhat-solidity)
-- [vscode-tree-language](https://marketplace.visualstudio.com/items?itemName=CTC.vscode-tree-extension)
+Development requires [Git](https://git-scm.com/downloads), [Foundry][foundry], [Node.js](https://nodejs.org/en/download/), [Bun](https://bun.sh), and
+[Just](https://github.com/casey/just). For VS Code, optional extensions include
+[Solidity](https://marketplace.visualstudio.com/items?itemName=NomicFoundation.hardhat-solidity) and
+[Tree Language](https://marketplace.visualstudio.com/items?itemName=CTC.vscode-tree-extension).
 
 ## 🔒 Security
 
-The codebase has undergone audits by leading security experts from Cantina and Certora. For a comprehensive list of all audits conducted, see the
-[SECURITY](./SECURITY.md) file.
+Report security issues privately via [Telegram](https://t.me/PaulRBerg). See [SECURITY.md](./SECURITY.md) for the Cantina and Certora reviews and
+their scope.
 
 ### ⚠️ Caveat Emptor
 
 This is experimental software and is provided on an "as is" and "as available" basis. I do not give any warranties and will not be liable for any
 loss, direct or indirect through continued use of this codebase.
-
-### 📞 Contact
-
-If you discover any bugs or security issues, please report them via [Telegram](https://t.me/PaulRBerg).
 
 ## 🙏 Acknowledgments
 
@@ -436,9 +297,9 @@ If you discover any bugs or security issues, please report them via [Telegram](h
   Retro Funding
 </h2>
 
-A big shoutout and thank you to the [Optimism](https://optimism.io) team for funding the development of this library via the
+[Optimism](https://optimism.io) funded development of PRBMath through its
 [Retro Funding](https://atlas.optimism.io/project/0x7e917a2d0718401c9fe2a82f43ea558f5128f251b1e658c76dc7ff9a5e9fd993) program.
 
 ## 📄 License
 
-This project is licensed under MIT.
+This project is licensed under the [MIT License](./LICENSE.md).
