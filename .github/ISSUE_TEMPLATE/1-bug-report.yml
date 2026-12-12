@@ -1,27 +1,25 @@
 name: "🐛 Bug report"
-description: "File a bug report"
+description: "Report unexpected PRBMath behavior"
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Please ensure that the bug has not already been filed in the issue tracker.
-
-        Thanks for taking the time to report this bug!
+        Search existing issues before filing. Report security issues privately using the instructions in [SECURITY.md](https://github.com/PaulRBerg/prb-math/blob/main/SECURITY.md).
   - type: input
     attributes:
       description: "Version tag or commit hash"
-      label: "What version of PRBMath are you using?"
+      label: "PRBMath version"
     validations:
       required: true
   - type: input
     attributes:
-      label: "What version of Solidity are you using?"
+      label: "Solidity version"
     validations:
       required: true
   - type: textarea
     attributes:
       label: "Describe the bug"
-      description: "Please include relevant Solidity snippets as well if relevant."
+      description: "Include the expected result, the actual result, and inputs or a minimal Solidity example that reproduces the issue."
     validations:
       required: true

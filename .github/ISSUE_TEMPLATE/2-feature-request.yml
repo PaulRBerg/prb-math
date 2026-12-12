@@ -1,15 +1,15 @@
-description: "Suggest an idea for this project"
+description: "Suggest a new feature or API improvement"
 labels:
   - "feature"
 name: "🚀 Feature request"
 body:
   - type: "textarea"
     attributes:
-      label: "Describe the feature you would like"
-      description: "Please also describe what the feature is aiming to solve, if relevant."
+      label: "Proposed feature"
+      description: "Describe the behavior you want and the problem it would solve."
     validations:
       required: true
   - type: "textarea"
     attributes:
       label: "Additional context"
-      description: "Add any other context to the feature (like screenshots, resources)"
+      description: "Include any relevant examples, screenshots, or links."
