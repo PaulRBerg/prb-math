@@ -4,7 +4,7 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 bun := require("bun")
 forge := require("forge")
 
-GLOBS_PRETTIER := "**/*.{json,md,yml}"
+GLOBS_PRETTIER := "**/*.{js,json,md,yml}"
 GLOBS_SOLHINT := "{src,test}/**/*.sol"
 
 # Show available commands
@@ -28,6 +28,11 @@ alias c := clean
 @test *args:
     {{ quote(forge) }} test "$@"
 alias t := test
+
+# Verify fuzz properties with Echidna, optionally filtering by path or test name
+[group("commands")]
+@verify filter="":
+    {{ quote(bun) }} scripts/verify.js "$@"
 
 # Run all code checks
 [group("checks")]
