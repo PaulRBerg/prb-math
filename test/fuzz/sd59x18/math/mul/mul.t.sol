@@ -36,4 +36,16 @@ contract Mul_Fuzz_Test is Base_Test {
         vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Mul_Overflow.selector, x, y));
         mul(x, y);
     }
+
+    function test_Mul_ResultMin_AllInputs() external {
+        checkAllUint8(this.testFuzz_Mul_ResultMin);
+    }
+
+    function test_RevertWhen_Mul_ResultMaxPlusOne_AllInputs() external {
+        checkAllUint8(this.testFuzz_RevertWhen_Mul_ResultMaxPlusOne);
+    }
+
+    function test_RevertWhen_Mul_ResultMaxPlusOne_NegativeOperands_AllInputs() external {
+        checkAllUint8(this.testFuzz_RevertWhen_Mul_ResultMaxPlusOne_NegativeOperands);
+    }
 }

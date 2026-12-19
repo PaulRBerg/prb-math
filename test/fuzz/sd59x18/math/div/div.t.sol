@@ -37,4 +37,16 @@ contract Div_Fuzz_Test is Base_Test {
         vm.expectRevert(abi.encodeWithSelector(PRBMath_SD59x18_Div_Overflow.selector, x, y));
         div(x, y);
     }
+
+    function test_Div_ResultMin_AllInputs() external {
+        checkAllUint8(this.testFuzz_Div_ResultMin);
+    }
+
+    function test_RevertWhen_Div_ResultMaxPlusOne_AllInputs() external {
+        checkAllUint8(this.testFuzz_RevertWhen_Div_ResultMaxPlusOne);
+    }
+
+    function test_RevertWhen_Div_ResultMaxPlusOne_NegativeOperands_AllInputs() external {
+        checkAllUint8(this.testFuzz_RevertWhen_Div_ResultMaxPlusOne_NegativeOperands);
+    }
 }

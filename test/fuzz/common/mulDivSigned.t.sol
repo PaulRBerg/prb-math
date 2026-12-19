@@ -36,4 +36,8 @@ contract Common_MulDivSigned_Fuzz_Test is Base_Test {
         assertEq(mulDivSigned(x, y, -denominator), MIN_INT256);
         assertEq(mulDivSigned(-x, -y, -denominator), MIN_INT256);
     }
+
+    function test_MulDivSigned_ResultMin_AllInputs() external {
+        checkAllUint8(this.testFuzz_MulDivSigned_ResultMin);
+    }
 }

@@ -35,4 +35,10 @@ contract Common_Sqrt_Test is Base_Test {
         assertLe(result ** 2, x, "sqrt(x)^2 must be at most x");
         assertLt(x, (result + 1) ** 2, "x must be below (sqrt(x) + 1)^2");
     }
+
+    function test_Sqrt_OfPowerOfTwo_AllInputs() external view {
+        for (uint256 i = 0; i <= type(uint8).max; i += 2) {
+            this.testFuzz_Sqrt_OfPowerOfTwo(uint8(i));
+        }
+    }
 }
