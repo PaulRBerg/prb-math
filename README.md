@@ -78,6 +78,43 @@ contract MathConsumer {
 }
 ```
 
+### 🦄 Uniswap V2 Reserve Ratio
+
+A [Uniswap V2 pair](https://github.com/Uniswap/v2-core/blob/master/contracts/interfaces/IUniswapV2Pair.sol) reports reserves in each token's smallest
+units. Pass the decimals of `token0` and `token1` in that order. This example supports 0 to 18 decimals and scales both reserves to 18 decimals before
+dividing.
+
+For example, if `token0` has 18 decimals and `token1` has 6, reserves of `2e18` and `6000e6` give `ud(3000e18)`, or 3,000 token1 per token0.
+
+```solidity
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity >=0.8.19;
+
+import { UD60x18, ud } from "@prb/math/src/UD60x18.sol";
+
+interface IV2Pair {
+    function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
+}
+
+error EmptyReserves();
+error UnsupportedDecimals();
+
+/// @notice Returns token1 per token0, rounded down to 18 decimal places.
+function token1PerToken0(IV2Pair pair, uint8 decimals0, uint8 decimals1) view returns (UD60x18) {
+    if (decimals0 > 18 || decimals1 > 18) revert UnsupportedDecimals();
+
+    (uint112 reserve0, uint112 reserve1, ) = pair.getReserves();
+    if (reserve0 == 0 || reserve1 == 0) revert EmptyReserves();
+
+    UD60x18 amount0 = ud(uint256(reserve0) * 10 ** (18 - decimals0));
+    UD60x18 amount1 = ud(uint256(reserve1) * 10 ** (18 - decimals1));
+    return amount1.div(amount0);
+}
+```
+
+A [swap quote](https://developers.uniswap.org/docs/protocols/v2/concepts/pricing) also depends on fees and price impact. Avoid using the reserve ratio
+as a price oracle because it can change within a single transaction.
+
 ## ✨ Features
 
 ### 🔢 Mathematical Functions
