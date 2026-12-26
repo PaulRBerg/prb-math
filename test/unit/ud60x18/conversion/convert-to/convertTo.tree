@@ -1,5 +1,14 @@
 convertTo.t.sol
-├── when x is greater than the maximum permitted
-│  └── it should revert
-└── when x is less than or equal to the maximum permitted
-   └── it should return the correct value
+├── when decimals are omitted
+│  ├── when x is greater than the maximum permitted
+│  │  └── it should revert
+│  └── when x is less than or equal to the maximum permitted
+│     └── it should return the correct value
+└── when decimals are specified
+   ├── when the input has fewer than 18 decimals
+   │  ├── it should revert if the scaled value overflows
+   │  └── it should otherwise multiply by the scale factor
+   ├── when the input has 18 decimals
+   │  └── it should wrap x unchanged
+   └── when the input has more than 18 decimals
+      └── it should round toward zero, returning zero above 95 decimals

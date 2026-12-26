@@ -183,6 +183,18 @@ also provides [casts from `uint40`, `uint128`, and `uint256`](./src/casting).
 fixed-point, it multiplies by `1e18` and reverts if the scaled value is out of range. From fixed-point to integer, it divides by `1e18` and truncates
 toward zero. For example, `convert(sd(-1.5e18))` returns `-1`.
 
+For `UD60x18`, pass the number of decimals in the raw amount as a second argument. Use 0 for whole numbers or 18 to wrap or unwrap without rescaling.
+Reducing precision rounds toward zero. Increasing precision reverts if the scaled result overflows `uint256`.
+
+```solidity
+import { UD60x18, convert } from "@prb/math/src/UD60x18.sol";
+
+function example() pure returns (uint256) {
+    UD60x18 amount = convert(10_000_000, 6); // 10 tokens with 6 decimals
+    return convert(amount, 6); // 10_000_000
+}
+```
+
 ### 🛠️ Helper Functions
 
 The helpers apply to both core types except where the table specifies `SD59x18`. Bitwise operations and shifts act on the underlying scaled integers.

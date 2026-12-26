@@ -6,7 +6,7 @@ import { UD60x18 } from "./ValueType.sol";
 /// @notice Thrown when ceiling a number overflows UD60x18.
 error PRBMath_UD60x18_Ceil_Overflow(UD60x18 x);
 
-/// @notice Thrown when converting a basic integer to the fixed-point format overflows UD60x18.
+/// @notice Thrown when scaling a value in {convert} overflows uint256.
 error PRBMath_UD60x18_Convert_Overflow(uint256 x);
 
 /// @notice Thrown when taking the natural exponent of a base greater than 133_084258667509499441.
