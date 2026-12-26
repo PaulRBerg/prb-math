@@ -309,6 +309,15 @@ Development requires [Git](https://git-scm.com/downloads), [Foundry][foundry], [
 [Solidity](https://marketplace.visualstudio.com/items?itemName=NomicFoundation.hardhat-solidity) and
 [Tree Language](https://marketplace.visualstudio.com/items?itemName=CTC.vscode-tree-extension).
 
+### Formal verification with Echidna
+
+The [verification report](./verification/README.md) lists which fuzz properties Echidna proved, which were checked exhaustively in Solidity, and which
+remain unresolved.
+
+Run `bun install` and `just verify` with **Echidna 2.4.1 or later** once released. You can also use an
+[executable built from Echidna's `master` branch](https://github.com/crytic/echidna/actions/workflows/release.yml?query=branch%3Amaster) that supports
+`allowInternalExpectRevert`. The 2.4.0 release lacks this support.
+
 ## 🔒 Security
 
 Report security issues privately via [Telegram](https://t.me/PaulRBerg). See [SECURITY.md](./SECURITY.md) for the Cantina and Certora reviews and

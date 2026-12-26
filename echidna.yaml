@@ -1,0 +1,19 @@
+testMode: verification
+allowInternalExpectRevert: true
+cryticArgs: ["--foundry-compile-all"]
+disableSlither: true
+sender: ["0x10000"]
+symExecMaxExplore: 128
+symExecMaxIters: 300
+symExecSolverMemory: 4096
+
+# The corresponding AllInputs tests call these functions for every admissible input.
+filterFunctions:
+  - Common_MulDivSigned_Fuzz_Test.testFuzz_MulDivSigned_ResultMin(uint8)
+  - Common_Sqrt_Test.testFuzz_Sqrt_OfPowerOfTwo(uint8)
+  - Div_Fuzz_Test.testFuzz_Div_ResultMin(uint8)
+  - Div_Fuzz_Test.testFuzz_RevertWhen_Div_ResultMaxPlusOne(uint8)
+  - Div_Fuzz_Test.testFuzz_RevertWhen_Div_ResultMaxPlusOne_NegativeOperands(uint8)
+  - Mul_Fuzz_Test.testFuzz_Mul_ResultMin(uint8)
+  - Mul_Fuzz_Test.testFuzz_RevertWhen_Mul_ResultMaxPlusOne(uint8)
+  - Mul_Fuzz_Test.testFuzz_RevertWhen_Mul_ResultMaxPlusOne_NegativeOperands(uint8)
