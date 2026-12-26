@@ -309,19 +309,14 @@ Development requires [Git](https://git-scm.com/downloads), [Foundry][foundry], [
 [Solidity](https://marketplace.visualstudio.com/items?itemName=NomicFoundation.hardhat-solidity) and
 [Tree Language](https://marketplace.visualstudio.com/items?itemName=CTC.vscode-tree-extension).
 
-### Echidna verification
+### Formal verification with Echidna
 
-With `echidna` on your `PATH`, run `bun install` and then `just verify` or `bun scripts/verify.js`. Forge compiles the fuzz tests once. Echidna checks
-each property separately. Pass a substring of the file path or test name to select a subset.
+The [verification report](./verification/README.md) lists which fuzz properties Echidna proved, which were checked exhaustively in Solidity, and which
+remain unresolved.
 
-```sh
-just verify test/fuzz/casting/Uint128.t.sol
-just verify test_Div_ResultMin_AllInputs
-ECHIDNA_TIMEOUT=60 just verify testFuzz_Log10_DivisionOracle
-```
-
-Each property gets 30 seconds by default. The runner sets `GHCRTS="-N1 -M2G"` unless you supply your own value. This limits Echidna's heap to 2 GiB.
-The solver uses additional memory. The command exits unsuccessfully if the filter matches nothing or any selected property lacks a proof.
+Run `bun install` and `just verify` with **Echidna 2.4.1 or later** once released. You can also use an
+[executable built from Echidna's `master` branch](https://github.com/crytic/echidna/actions/workflows/release.yml?query=branch%3Amaster) that supports
+`allowInternalExpectRevert`. The 2.4.0 release lacks this support.
 
 ## 🔒 Security
 

@@ -30,6 +30,14 @@ for (const [file, contracts] of Object.entries(suites)) {
           .cwd("out")
           .quiet()
           .nothrow();
+      // Development builds can report the same version as the previous release.
+      const stderr = result.stderr.toString();
+      if (stderr.includes("unused option: allowInternalExpectRevert")) {
+        console.error(
+          "This build ignores allowInternalExpectRevert. Use Echidna 2.4.1 or later, or a master executable with support for internal expectRevert.",
+        );
+        process.exit(1);
+      }
       // Echidna can exit successfully with a timed-out property still marked "passing".
       const proof = result
         .text()
@@ -39,7 +47,7 @@ for (const [file, contracts] of Object.entries(suites)) {
         console.log(proof);
         verified++;
       } else {
-        console.error(result.text(), result.stderr.toString());
+        console.error(result.text(), stderr);
         console.error(`Could not verify ${target}.${test}`);
       }
     }
